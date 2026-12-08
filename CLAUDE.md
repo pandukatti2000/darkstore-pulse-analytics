@@ -101,6 +101,9 @@ python scripts/check_sql_solutions.py --fill # runs docs/SQL_SOLUTIONS.md blocks
 python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
 python tests/test_sql_guard.py               # offline tests for the assistant's SQL validator
 python scripts/eval_assistant.py --dry-run   # golden-set eval: shows planned API calls; drop flag to run
+python scripts/eval_assistant.py --file docs/eval/holdout_questions.json --out HOLDOUT_RESULTS
+python scripts/build_demo_answers.py         # regenerates app/demo_answers.json (uses the API; verified)
+python scripts/deploy_to_neon.py --dry-run   # Neon load plan; drop flag to load core+mart + read-only role
 ```
 
 ## Data rules analysts must follow

@@ -181,15 +181,69 @@ These recommendations are for a fictional company and follow from the measured r
 ## 5. Dashboard
 
 `app/` is a multi-page Streamlit + Plotly dashboard: Home, Business KPIs, Delivery SLA, Customers
-(cohorts + RFM), Funnel, A/B Test, Inventory, and Data Quality. Each page reads only the `mart` views
-(the Data Quality page also reads `core`) over a **read-only** session, so the logic lives once in SQL.
+(cohorts + RFM), Funnel, A/B Test, Inventory, Data Quality, and Ask DarkStore (section 6). Each page reads only the `mart` views
+(Data Quality and Ask DarkStore may also read `core`) over a **read-only** session, so the logic lives once in SQL.
 Each chart has a *Show data* table and names the SQL file behind it.
 
 | Cohort retention | Inventory health |
 |---|---|
 | ![Cohort retention](docs/screenshots/cohort_retention.jpg) | ![Inventory](docs/screenshots/inventory.jpg) |
 
-## 6. How to run
+## 6. Ask DarkStore: a GenAI SQL assistant
+
+Page 8 of the dashboard answers plain-English questions ("Which store had the worst on-time rate?") by
+writing one SQL query, checking it, running it read-only, and explaining the result, with the SQL, the
+table and a chart shown underneath. It is built with LangGraph and `gpt-4o-mini`
+(`assistant/`).
+
+```mermaid
+flowchart LR
+    Q([question]) --> U[understand<br/>in scope? rewrite follow-ups]
+    U -- out of scope --> A
+    U --> R[retrieve<br/>top-6 chunks: glossary,<br/>schema, view SQL]
+    R --> G[generate SQL]
+    G --> V{validate<br/>sqlglot guard}
+    V -- ok --> E{execute<br/>read-only role<br/>+ result checks}
+    V -- rejected --> F[repair<br/>max 2]
+    E -- error or suspicious result --> F
+    F --> V
+    E -- ok --> A[answer<br/>text + SQL + table]
+    A --> Z([reply])
+```
+
+- **Context:** the schema of every `core` table and `mart` view (read from `information_schema`, with a
+  one-line note per view) goes first in the prompt, the same text on every call, so OpenAI's prompt cache
+  serves it (about half of all input tokens in the eval). Retrieval adds the 6 most similar chunks from
+  the metrics glossary, `SCHEMA.md` and the analysis SQL (embeddings cached on disk).
+- **Memory:** a LangGraph checkpointer keyed by `thread_id`, so "and what about Hebbal?" works.
+
+### Safety design
+
+| layer | what it does |
+|---|---|
+| database role | `darkstore_readonly`: `SELECT` on `core` and `mart` only (no `raw`, no system catalogs), read-only transactions, 5 s `statement_timeout`, connection limit (`sql/03`, `sql/04`) |
+| SQL guard | `assistant/sql_guard.py` parses with sqlglot: exactly one `SELECT`; no DDL/DML, `SELECT INTO`, `pg_*` functions or non-approved schemas; adds/clamps `LIMIT 200`. 31 offline tests (`tests/test_sql_guard.py`) |
+| result checks | a 100% single-row share, a `_pct` over 100, or a NULL top row sends the query back for repair |
+| scope | off-topic or action requests ("email this to my manager") get a polite refusal; no SQL is run |
+| what leaves the machine | the question, the schema text and at most 30 result rows go to OpenAI |
+| cost (public app) | 8 suggested questions are pre-computed, verified answers (no API call); custom questions capped at 10 per session and a daily total; capped `max_tokens`; a hard monthly budget on the OpenAI project |
+
+### Evaluation
+
+30 golden questions (3 should be refused) and 10 held-out questions, each with a hand-written gold SQL.
+Full write-up with every run and the failure cases: [`docs/eval/README.md`](docs/eval/README.md).
+
+| set | execution accuracy | refusals correct | avg latency | est. cost per run |
+|---|---|---|---|---|
+| golden, final run (prompts tuned on this set) | 25/27 (92.6%) | 3/3 | 8.0 s | $0.033 |
+| held-out, final run (never tuned on) | 7/9 (77.8%) | 1/1 | 7.4 s | $0.010 |
+
+The held-out number is the honest one. The remaining failures are *plausible but wrong* answers: an
+average of monthly percentages instead of a pooled rate, `COUNT(*)` on a one-row-per-segment view, and a
+store filter without wildcards that returned no rows. That is why the SQL is always shown next to the
+answer.
+
+## 7. How to run
 
 Requirements: Python 3.13, PostgreSQL (tested on 18).
 
@@ -211,18 +265,28 @@ python scripts/check_sql_solutions.py        # runs all 25 practice-set solution
 python -m streamlit run app/Home.py          # dashboard on http://localhost:8501
 ```
 
-## 7. Repo layout
+For the assistant, also set `OPENAI_API_KEY` and `READONLY_DATABASE_URL` in `.env` (see `.env.example`;
+create the role with `sql/03_readonly_role.sql`), then:
+
+```powershell
+python scripts/eval_assistant.py --dry-run   # planned API calls, no cost
+python scripts/build_demo_answers.py         # regenerates the cached demo answers (uses the API)
+```
+
+## 8. Repo layout
 
 ```
 data_generation/   seeded synthetic data generator, data-quality "dirtier", raw loader
 sql/               00–02 setup · 11–15 cleaning · 19 validation · 21–27 analyses (mart views)
 scripts/           SQL runner, cleaning report, results export, A/B statistics
-app/               Streamlit dashboard (Home + 7 pages)
+assistant/         LangGraph SQL assistant: graph, prompts, retrieval, SQL guard
+app/               Streamlit dashboard (Home + 8 pages)
 docs/              SCHEMA, METRICS_GLOSSARY, CLEANING_REPORT, results/, screenshots/,
-                   INTERVIEW_PREP, SQL_PRACTICE_SET, SQL_SOLUTIONS
+                   INTERVIEW_PREP, SQL_PRACTICE_SET, SQL_SOLUTIONS, STUDY_GUIDE,
+                   DEPLOYMENT, eval/ (assistant evaluation)
 ```
 
-## 8. Limitations
+## 9. Limitations
 
 - **Synthetic data.** The patterns are planted, so finding them shows the method works, not that these are facts about real
   Bengaluru quick commerce. Real data would be messier in ways a generator does not imagine.
@@ -230,8 +294,10 @@ docs/              SCHEMA, METRICS_GLOSSARY, CLEANING_REPORT, results/, screensh
   (checked against ground truth only because the data is synthetic).
 - **Retention for late cohorts** is right-censored: December customers have had no time to come back.
 - **The A/B test** is under-powered; its result is "not proven", not "no effect".
+- **The assistant** got 1–2 of 9 held-out questions wrong, sometimes confidently; always check its SQL.
 
 ## Further docs
 
-- [`docs/INTERVIEW_PREP.md`](docs/INTERVIEW_PREP.md): 15 questions I expect about this project, with my answers
+- [`docs/STUDY_GUIDE.md`](docs/STUDY_GUIDE.md): reading order and self-check questions, phase by phase
+- [`docs/INTERVIEW_PREP.md`](docs/INTERVIEW_PREP.md): 25 questions I expect about this project, with my answers
 - [`docs/SQL_PRACTICE_SET.md`](docs/SQL_PRACTICE_SET.md) and [`docs/SQL_SOLUTIONS.md`](docs/SQL_SOLUTIONS.md): 25 graded SQL exercises on this schema

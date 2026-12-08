@@ -188,3 +188,105 @@ view.
   two stores) before recommending spend.
 - **Engineering:** schedule the pipeline (e.g. dbt + Airflow), add tests on each model, and make the
   dashboard read from a scheduled extract rather than live views.
+
+---
+
+## Part 2 — Ask DarkStore (the GenAI assistant)
+
+> Numbers here come from [`docs/eval/`](eval/README.md), where each eval run is saved as JSON.
+
+### 16. What does the assistant do, and why build it as a graph instead of one prompt?
+
+**30 seconds:** It turns a business question into one SQL query, runs it read-only and explains the
+result. It's a LangGraph state machine: understand → retrieve → generate SQL → validate → execute →
+answer, with a repair loop (at most 2 tries) when validation or execution fails. Each step has one job,
+its own prompt and its own token cap, and I can see in a trace exactly which step went wrong.
+
+**More:** One big prompt would mix scope checking, SQL writing and explaining, and when it failed I
+couldn't tell why. The graph also lets ordinary code make decisions: an out-of-scope question goes straight
+to the answer node and no SQL runs, and the repair limit is a plain counter, not something the model decides.
+
+### 17. How do you stop the model from damaging the database?
+
+**30 seconds:** Two layers, and I trust the database more than my code. The model's SQL runs as
+`darkstore_readonly`: `SELECT` only on `core` and `mart`, read-only transactions, a 5-second statement timeout.
+Before that, a sqlglot parser rejects anything that isn't exactly one `SELECT` on approved schemas and forces
+a `LIMIT 200`.
+
+**More:** The guard rejects DDL/DML, `SELECT INTO`, multiple statements, `raw.*`, system catalogs and
+`pg_*` functions. It has 31 offline tests (`tests/test_sql_guard.py`). But a parser can have gaps, so the
+role is the real safety net: even if a `DROP` got through, Postgres would refuse it. I checked that on Neon:
+`CREATE` and `UPDATE` failed, reading `pg_authid` was denied and `pg_sleep(7)` was cancelled by the timeout.
+The guard's job is also to give the repair step a clear error message early.
+
+### 18. Where does RAG come in, and why such a small one?
+
+The model needs two kinds of context. The **schema** (every core table and mart view with its columns
+and a one-line note per view) always goes in, first in the prompt, so OpenAI's prompt cache reuses it:
+in the final eval 115,840 of 208,142 input tokens were cached. **Retrieval** adds the 6 most similar chunks
+from the metrics glossary, `SCHEMA.md` and the analysis SQL, embedded with `text-embedding-3-small` and
+searched with plain numpy cosine similarity. The corpus is a few dozen chunks, so a vector database would
+be extra infrastructure for no gain. The analysis SQL doubles as few-shot examples of how a metric is
+computed.
+
+### 19. What went wrong with retrieval, and how did you fix it?
+
+The model copied columns from a view's *definition* onto the view. It saw the `CREATE VIEW mart.sla_by_store`
+body using `is_on_time` and wrote `SELECT is_on_time FROM mart.sla_by_store`, which doesn't exist. I fixed it
+by labelling every SQL chunk "this is how the view is BUILT; its columns are in the schema list" and by adding
+a rule to use only listed columns. It still happens sometimes (q10 in the final run needed a repair for exactly
+this), which is a good reminder that a prompt rule reduces a failure but doesn't remove it.
+
+### 20. How did you evaluate it?
+
+**30 seconds:** 30 golden questions with hand-written gold SQL (3 should be refused) and a separate set of
+10 held-out questions. I compare *results*, not SQL text, because there are many correct queries.
+Final run: golden 25/27, held-out 7/9, all refusals correct, about 8 seconds and $0.001 per question.
+
+**More:** The match is relaxed: same row count, every gold column's values appear somewhere in the
+assistant's result, numbers within 0.05. Extra columns are fine. I also report false refusals (0), how many
+questions needed a repair, latency, tokens and cost. Every question is a LangSmith trace with a 0/1 `correct`
+score, so I can open the failures.
+
+### 21. Your golden accuracy went from 81.5% to 92.6%. Is the assistant that good?
+
+No, and I say so in the docs. I tuned the prompts on the golden failures, so that set is no longer a fair
+test. That's why I wrote the held-out set and didn't tune on it; it scores 7–8 of 9, roughly 80–90%. With
+only 9 questions, one question moves the score by 11 points, so the honest summary is "it gets most
+straightforward questions right and makes plausible-looking mistakes on some".
+
+### 22. Tell me about a failure that worries you.
+
+"How many customers are in the Hibernating segment?" It answered "1", confidently. It ran `COUNT(*)` on
+`mart.rfm_segment_summary`, which has one row per segment, instead of reading its `customers` column
+(5,247). No error was raised, so the repair loop never ran. That is the dangerous class of failure for an
+analytics assistant: plausible but wrong. My defences are showing the SQL and the table next to every answer,
+and a few result checks (a share of exactly 100%, a percentage over 100, a NULL top row) that trigger a repair.
+The next check I'd add is "zero rows for a question that names a real store".
+
+### 23. How do you keep a public demo from running up an OpenAI bill?
+
+Layers again. The 8 suggested questions use **pre-computed answers** stored in the repo, so they cost
+nothing; I only save an answer if its result matches a reference SQL. Custom questions are capped at 10
+per session and a daily total for the whole app. Every LLM call has a `max_tokens` cap, the model is
+`gpt-4o-mini`, and the schema prefix is prompt-cached. The last line is a hard monthly budget on a separate
+OpenAI project, because the in-app caps reset when the app restarts.
+
+### 24. How does conversation memory work?
+
+LangGraph's checkpointer saves the graph state per `thread_id`; each browser session gets its own id. The
+understand step sees the earlier messages and rewrites a follow-up into a standalone question: "And what is
+its average delivery distance?" became a question about Electronic City. On the public app the checkpointer is
+in memory, so memory is lost on restart. That's fine for a demo; a real product would use a Postgres
+checkpointer.
+
+### 25. What would you change to make it production-grade?
+
+- **Better repair feedback:** when a column doesn't exist, give the model the real columns of that view.
+  (In q26 it repeated the same wrong column name three times.)
+- **A semantic layer:** define metrics like on-time % once (e.g. dbt metrics) and let the model choose
+  metrics and filters instead of writing raw SQL. That removes most of my failure cases, like averaging
+  monthly percentages.
+- **A bigger eval set** built from real user questions, run in CI on every prompt change.
+- **Row-level security** if different users may see different stores.
+- **Monitoring:** LangSmith dashboards on latency, cost and user thumbs-down feedback.
