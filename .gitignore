@@ -1,0 +1,19 @@
+# Generated data (regenerate with: python data_generation/generate_data.py)
+data/raw/*.csv
+data/processed/
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

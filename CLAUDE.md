@@ -1,0 +1,94 @@
+# CLAUDE.md — DarkStore Pulse
+
+Project context and working conventions for anyone (human or AI) working in this repo.
+
+## What this project is
+
+**DarkStore Pulse — Quick-Commerce Operations & Growth Analytics (Bengaluru).**
+An end-to-end analytics portfolio project for a *fictional* quick-commerce company running
+12 dark stores across Bengaluru localities, covering 12 months of operations (calendar 2025).
+
+The owner is a Data Analyst job seeker (B.Tech CSE, M.Tech Data Science) also preparing for
+Assistant Professor roles (DBMS/SQL/Python). They must be able to defend every line in an
+interview. Treat them as a collaborator, not a spectator.
+
+## Non-negotiables
+
+- **The data is synthetic.** Say so plainly in the README and anywhere results are shown.
+  Patterns in the data were *planted* by the generator; analyses *measure* them.
+- **Never invent results.** Every number in README/docs must come from an actual query output
+  in this repo. If a number is quoted, the SQL file that produced it must be named.
+- **Core logic lives in SQL files**, not hidden in pandas. Python is for data generation,
+  loading, and presentation (Streamlit). pandas may reshape query results for charts only.
+- **Clear over clever.** Readable code, small functions, comments that explain *why*.
+- **No unnecessary dependencies.** Current set: pandas, numpy, psycopg2, streamlit, plotly.
+  (scipy is not needed; use `math.erf` for normal CDFs.)
+- **Reproducible.** The generator is seeded (`SEED` in `data_generation/config.py`);
+  re-running it must produce identical CSVs.
+
+## Stack
+
+- Python 3.13, pandas, numpy
+- PostgreSQL 18 (local service `postgresql-x64-18`) — database `darkstore_pulse`
+  - schema `raw`   : staging tables, every column TEXT, loaded verbatim from CSV (dirty)
+  - schema `core`  : typed, cleaned tables with PK/FK constraints (built by cleaning SQL)
+  - schema `mart`  : analysis views consumed by the dashboard
+- Connection settings come from standard libpq env vars (`PGHOST`, `PGPORT`, `PGUSER`,
+  `PGPASSWORD`, `PGDATABASE`), optionally read from a git-ignored `.env` file.
+  Never commit credentials. Never print the password.
+- Dashboard: Streamlit + Plotly, multi-page (`app/`).
+
+## SQL conventions
+
+- Keep SQL ANSI/standard where possible so it ports to MySQL/Postgres. When a
+  Postgres-specific function is unavoidable (e.g. `to_timestamp`, regex), flag it with a
+  `-- PG-specific:` comment and note the MySQL equivalent.
+- Files in `sql/` are numbered and run in order:
+  - `00–09` setup (schemas, raw tables, core tables)
+  - `10–19` cleaning & validation
+  - `20–89` analyses (one business question per file)
+  - `90–99` mart views for the dashboard
+- Every file starts with a comment header:
+  ```sql
+  -- =====================================================================
+  -- File:      2x_name.sql
+  -- Business question: ...
+  -- Approach:  ...
+  -- Output:    one row per ... ; columns ...
+  -- Caveats:   ...
+  -- =====================================================================
+  ```
+- Prefer CTEs over nested subqueries; use window functions where natural
+  (RANK, running totals, LAG for retention). lower_snake_case identifiers.
+- Timestamps are local Bengaluru time (IST) stored as `TIMESTAMP` (no time zone).
+- Money is INR, stored as `NUMERIC(10,2)`.
+
+## Repo layout
+
+```
+data_generation/   seeded synthetic data generator + raw loader
+data/raw/          generated CSVs (git-ignored; regenerate with the generator)
+sql/               numbered SQL files (setup, cleaning, analyses, marts)
+app/               Streamlit multi-page dashboard
+docs/              schema/ERD, interview prep, SQL practice set + solutions
+notebooks/         only if genuinely needed
+```
+
+## How we work (phases)
+
+1. Schema + data generator
+2. Cleaning & validation report
+3. SQL analyses — **before writing each analysis, show the business question and the expected
+   output shape first**; the owner may write the query and ask for a review instead.
+4. Dashboard
+5. Docs (README, INTERVIEW_PREP, SQL_PRACTICE_SET, SQL_SOLUTIONS)
+
+**Stop after each phase**, summarize what was done and what to review, and wait for go-ahead.
+Git from the start with small, meaningful commits.
+
+## Commands
+
+```powershell
+python data_generation/generate_data.py      # writes data/raw/*.csv + manifest
+python data_generation/load_raw.py           # creates DB/schemas, loads raw.* from CSV
+```
