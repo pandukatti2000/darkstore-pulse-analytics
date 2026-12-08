@@ -1,6 +1,6 @@
 pandas==2.3.3
 numpy==2.3.5
-psycopg2-binary>=2.9.9
+psycopg2-binary==2.9.13
 streamlit==1.51.0
 plotly==6.3.0
 # Phase 6: Ask DarkStore assistant

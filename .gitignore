@@ -20,3 +20,6 @@ Thumbs.db
 
 # Assistant caches (embeddings, schema context)
 data/cache/
+
+# Streamlit secrets (real values live in Streamlit Cloud or this local file)
+.streamlit/secrets.toml
