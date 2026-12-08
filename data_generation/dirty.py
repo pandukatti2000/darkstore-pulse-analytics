@@ -80,7 +80,9 @@ def plant_data_quality_issues(rng, t):
     log("orders", "order_ts defaulted to Unix epoch (1970-01-01 05:30 IST)", len(idx),
         "order_ts < '2025-01-01'; true time recoverable from funnel_events.order_placed")
     idx = _sample(rng, o, frac=0.10)
-    o.loc[idx, "payment_method"] = [rng.choice([v.lower(), v.upper(), f" {v} "]) for v in o.loc[idx, "payment_method"]]
+    o.loc[idx, "payment_method"] = [
+        rng.choice([x for x in (v.lower(), v.upper(), f" {v} ") if x != v])   # must differ from clean value
+        for v in o.loc[idx, "payment_method"]]
     log("orders", "inconsistent payment_method casing / whitespace", len(idx),
         "SELECT DISTINCT payment_method -> more than 4 values")
     idx = _sample(rng, o, frac=0.002)
@@ -97,7 +99,7 @@ def plant_data_quality_issues(rng, t):
     oi.loc[idx, "quantity"] = -oi.loc[idx, "quantity"]
     log("order_items", "negative quantity (sign error; line_amount still positive)", len(idx),
         "quantity <= 0; line_amount / unit_price gives the true quantity")
-    orphan = oi.loc[_sample(rng, oi, n=15)].copy()
+    orphan = oi.loc[_sample(rng, oi, n=15, mask=oi["quantity"] >= 1)].copy()
     orphan["order_item_id"] = np.arange(len(orphan)) + 9_900_000
     orphan["order_id"] = np.arange(len(orphan)) + 5_900_000
     oi = pd.concat([oi, orphan], ignore_index=True)
@@ -119,8 +121,8 @@ def plant_data_quality_issues(rng, t):
     d.loc[idx, "delivered_ts"] = (pd.to_datetime(d.loc[idx, "picked_up_ts"]) - skew).dt.strftime("%Y-%m-%d %H:%M:%S")
     log("deliveries", "delivered_ts before picked_up_ts (device clock skew)", len(idx),
         "delivered_ts < picked_up_ts")
-    done = d["delivered_ts"].notna()
-    idx = _sample(rng, d, n=40, mask=done)
+    done_untouched = d["delivered_ts"].notna() & ~d.index.isin(idx)   # not already clock-skewed
+    idx = _sample(rng, d, n=40, mask=done_untouched)
     late = pd.to_timedelta(rng.integers(6 * 3600, 30 * 3600, len(idx)), unit="s")
     d.loc[idx, "delivered_ts"] = (pd.to_datetime(d.loc[idx, "delivered_ts"]) + late).dt.strftime("%Y-%m-%d %H:%M:%S")
     log("deliveries", "absurd duration (rider marked delivered hours later)", len(idx),
