@@ -11,7 +11,10 @@
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'darkstore_readonly') THEN
-        REVOKE ALL ON SCHEMA raw, public FROM darkstore_readonly;
+        REVOKE ALL ON SCHEMA public FROM darkstore_readonly;
+        IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'raw') THEN   -- raw is not deployed to Neon
+            REVOKE ALL ON SCHEMA raw FROM darkstore_readonly;
+        END IF;
         GRANT USAGE ON SCHEMA core, mart TO darkstore_readonly;
         GRANT SELECT ON ALL TABLES IN SCHEMA core, mart TO darkstore_readonly;  -- includes views
         RAISE NOTICE 'darkstore_readonly: SELECT granted on core and mart';
