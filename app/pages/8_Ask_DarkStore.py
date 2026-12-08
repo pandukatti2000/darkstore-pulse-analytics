@@ -4,12 +4,12 @@ import threading
 import uuid
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
+from lib.ask_charts import KINDS, build, default_spec, numeric_columns, tidy
 from lib.data import ROOT
-from lib.theme import SERIES
-from lib.ui import chart, page_header
+from lib.theme import SERIES, SERIES_DARK
+from lib.ui import chart, is_dark, page_header
 
 sys.path.insert(0, str(ROOT))            # so "assistant" (repo root package) is importable
 import settings  # noqa: E402  (.env locally, Streamlit secrets when deployed)
@@ -18,7 +18,8 @@ from assistant.demo import DEMO_QUESTIONS, cached_answer, load_demo_answers  # n
 
 page_header("Ask DarkStore", "Ask a question about the 2025 data in plain English.")
 
-st.caption("A LangGraph assistant writes one SQL query, checks it (single SELECT on `core`/`mart` only), "
+st.caption("Ask for a chart in your question (\"…as a pie chart\", \"plot monthly GMV\"), or switch the chart "
+           "type under any answer. A LangGraph assistant writes one SQL query, checks it (single SELECT on `core`/`mart` only), "
            "and runs it as a **read-only** database role with a 5-second timeout and a 200-row cap. "
            "The question and up to 30 result rows are sent to OpenAI to write the answer.")
 
@@ -52,40 +53,30 @@ def take_daily_slot():
         return True
 
 
-def auto_chart(df: pd.DataFrame):
-    """Pick a simple chart when the shape is obvious; otherwise show only the table."""
-    if df.empty or len(df) < 2 or len(df.columns) < 2:
-        return None
-    numeric = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]) and not c.endswith("_id")]
-    if not numeric:
-        return None
-    y = numeric[0]
-    time_cols = [c for c in df.columns if pd.api.types.is_datetime64_any_dtype(df[c])
-                 or any(k in c.lower() for k in ("month", "date", "day", "week"))]
-    if time_cols and time_cols[0] != y:
-        x = time_cols[0]
-        d = df.sort_values(x)
-        fig = go.Figure(go.Scatter(x=d[x], y=d[y], mode="lines+markers", line_color=SERIES[0],
-                                   hovertemplate=f"%{{x}}<br>{y}: %{{y:,}}<extra></extra>"))
-        fig.update_layout(title=f"{y} by {x}", height=320, hovermode="x")
-        fig.update_yaxes(rangemode="tozero")
-        return fig
-    labels = [c for c in df.columns if c not in numeric and df[c].dtype == object]
-    if labels and len(df) <= 30:
-        x = labels[0]
-        d = df.sort_values(y)
-        fig = go.Figure(go.Bar(x=d[y], y=d[x].astype(str), orientation="h", marker_color=SERIES[0],
-                               hovertemplate=f"%{{y}}<br>{y}: %{{x:,}}<extra></extra>"))
-        fig.update_layout(title=f"{y} by {x}", height=max(260, 28 * len(d) + 80))
-        return fig
-    return None
+def chart_controls(df: pd.DataFrame, result: dict):
+    """Chart for one answer, with a type switch and axis pickers. Re-drawing uses the rows already
+    fetched, so changing the chart never calls the API or the database."""
+    spec = default_spec(df, result.get("chart"))
+    if spec is None:
+        return
+    key = result.setdefault("id", uuid.uuid4().hex)   # older turns may lack an id
+    nums = numeric_columns(df)
+    left, mid, right = st.columns([4, 2, 2])
+    kind = left.segmented_control("Chart", KINDS, default=spec["kind"], key=f"kind-{key}") or spec["kind"]
+    x = mid.selectbox("X axis / labels", list(df.columns), index=list(df.columns).index(spec["x"]),
+                      key=f"x-{key}")
+    y_options = [c for c in nums if c != x] or nums
+    y = right.selectbox("Value", y_options, index=y_options.index(spec["y"]) if spec["y"] in y_options else 0,
+                        key=f"y-{key}")
+    color = spec["color"] if spec["color"] not in (x, y) else None
+    chart(build(df, kind, x, y, color, series=SERIES_DARK if is_dark() else SERIES))
 
 
 def render(result):
     with st.chat_message("assistant"):
         st.markdown(result["answer"])
         if result.get("sql"):
-            df = pd.DataFrame(result["rows"], columns=result["columns"])
+            df = tidy(pd.DataFrame(result["rows"], columns=result["columns"]))
             with st.expander("SQL"):
                 st.code(result["sql"], language="sql")
                 if result.get("notes"):
@@ -94,9 +85,7 @@ def render(result):
                        else f"{result['latency_s']} s · {result['usage']['llm_calls']} LLM calls")
                 st.caption(f"Steps: {' → '.join(result['steps'])} · {how}")
             if not df.empty:
-                fig = auto_chart(df)
-                if fig is not None:
-                    chart(fig)
+                chart_controls(df, result)
                 st.dataframe(df, hide_index=True, width="stretch")
 
 
@@ -158,6 +147,7 @@ if question:
             except Exception as e:                   # network/API problems: show, don't crash the page
                 result = notice(question, f"Sorry, the assistant is unavailable right now ({type(e).__name__}). "
                                           "Please try again in a minute.")
+    result["id"] = uuid.uuid4().hex          # widget keys for this answer's chart controls
     st.session_state.turns.append(result)
     render(result)
 

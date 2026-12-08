@@ -21,7 +21,9 @@ You are the first step of a text-to-SQL assistant. Given the conversation so far
    matched, while wrongly refusing a valid question is the worse error.
 2. standalone_question: rewrite the message as a complete question that makes sense without the
    conversation (resolve "it", "that store", "and for Whitefield?" from earlier turns). Keep the user's
-   wording otherwise. If out of scope, copy the message.
+   wording otherwise, including any request for a chart ("as a pie chart", "plot it"): a request to chart
+   data from this dataset, or to re-draw the previous answer as a chart, is in scope. If out of scope,
+   copy the message.
 3. reason: one short sentence."""
 
 GENERATE_RULES = """You write ONE PostgreSQL SELECT query that answers the user's question about DarkStore Pulse.
@@ -59,6 +61,11 @@ Rules:
 - A/B test questions: use mart.ab_results and include ci95_low and ci95_high, because there is no p-value
   column. A difference is statistically significant at 95% only if that interval excludes 0.
 - If the question is ambiguous, choose the most standard business interpretation and say so in `notes`.
+- Charts: only if the user asks for a chart, plot, graph or visual, set `chart` to the type they name, or
+  else the best fit (line or area for a time series, bar to compare categories, pie for shares of one whole
+  with at most 8 slices, scatter for two numeric measures), and set chart_x / chart_y (and chart_color for
+  a second dimension) to output column aliases of your SELECT. Return the rows the chart needs (e.g. every
+  month, not one total). Otherwise leave chart = 'auto' and the chart fields empty.
 
 Database schema:
 {schema}"""

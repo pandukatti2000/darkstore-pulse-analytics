@@ -183,7 +183,7 @@ These recommendations are for a fictional company and follow from the measured r
 `app/` is a multi-page Streamlit + Plotly dashboard: Home, Business KPIs, Delivery SLA, Customers
 (cohorts + RFM), Funnel, A/B Test, Inventory, Data Quality, and Ask DarkStore (section 6). Each page reads only the `mart` views
 (Data Quality and Ask DarkStore may also read `core`) over a **read-only** session, so the logic lives once in SQL.
-Each chart has a *Show data* table and names the SQL file behind it.
+Each chart has a *Show data* table and names the SQL file behind it. A **Dark mode** switch in the sidebar recolours the pages and charts.
 
 | Cohort retention | Inventory health |
 |---|---|
@@ -193,7 +193,9 @@ Each chart has a *Show data* table and names the SQL file behind it.
 
 Page 8 of the dashboard answers plain-English questions ("Which store had the worst on-time rate?") by
 writing one SQL query, checking it, running it read-only, and explaining the result, with the SQL, the
-table and a chart shown underneath. It is built with LangGraph and `gpt-4o-mini`
+table and an interactive Plotly chart shown underneath. Ask for a chart in the question ("…as a pie
+chart") and the assistant picks the chart type and axes; under every answer you can switch between bar, line,
+area, pie and scatter without another API call. It is built with LangGraph and `gpt-4o-mini`
 (`assistant/`).
 
 ```mermaid

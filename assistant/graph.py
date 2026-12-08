@@ -11,7 +11,7 @@ Conversation memory: a checkpointer stores the state per thread_id, so follow-up
 """
 import time
 import uuid
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 import psycopg2
 from langchain_core.callbacks import BaseCallbackHandler
@@ -40,6 +40,7 @@ class State(TypedDict, total=False):
     sources: list                              # retrieved chunk sources (for the UI / eval)
     sql: str
     notes: str
+    chart: dict                                # chart the user asked for: kind, x, y, color (UI draws it)
     error: Optional[str]
     error_log: list                            # every validation/DB error this turn (for debugging + eval)
     attempts: int                              # repair attempts used this turn
@@ -58,6 +59,15 @@ class Understanding(BaseModel):
 class SqlDraft(BaseModel):
     sql: str = Field(description="One PostgreSQL SELECT statement.")
     notes: str = Field(description="Assumptions or interpretation, one sentence; empty if none.")
+    chart: Literal["auto", "bar", "line", "area", "pie", "scatter", "none"] = Field(
+        "auto", description="Chart type if the user asked for a chart/plot/graph, else 'auto'.")
+    chart_x: str = Field("", description="Output column for the x axis (or pie labels); empty for auto.")
+    chart_y: str = Field("", description="Output column for the y axis (or pie values); empty for auto.")
+    chart_color: str = Field("", description="Optional output column that splits the chart into series.")
+
+
+def _chart(draft: SqlDraft):
+    return {"kind": draft.chart, "x": draft.chart_x, "y": draft.chart_y, "color": draft.chart_color}
 
 
 def _llm(node):
@@ -77,7 +87,7 @@ def understand(state: State):
     ])
     # Reset per-turn fields (the checkpointer keeps the previous turn's values otherwise).
     return {"in_scope": out.in_scope, "standalone_question": out.standalone_question, "reason": out.reason,
-            "sql": "", "notes": "", "error": None, "attempts": 0, "columns": [], "rows": [],
+            "sql": "", "notes": "", "chart": {}, "error": None, "attempts": 0, "columns": [], "rows": [],
             "context": [], "sources": [], "error_log": [], "steps": ["understand"]}
 
 
@@ -98,7 +108,8 @@ def generate_sql(state: State):
         HumanMessage(prompts.GENERATE_HUMAN.format(context="\n\n---\n\n".join(state["context"]),
                                                    question=state["standalone_question"])),
     ])
-    return {"sql": draft.sql, "notes": draft.notes, "error": None, "steps": state["steps"] + ["generate_sql"]}
+    return {"sql": draft.sql, "notes": draft.notes, "chart": _chart(draft), "error": None,
+            "steps": state["steps"] + ["generate_sql"]}
 
 
 def repair(state: State):
@@ -108,7 +119,8 @@ def repair(state: State):
                                                  question=state["standalone_question"],
                                                  sql=state["sql"], error=state["error"])),
     ])
-    return {"sql": draft.sql, "notes": draft.notes, "error": None, "attempts": state.get("attempts", 0) + 1,
+    return {"sql": draft.sql, "notes": draft.notes, "chart": _chart(draft), "error": None,
+            "attempts": state.get("attempts", 0) + 1,
             "steps": state["steps"] + ["repair"]}
 
 
@@ -257,6 +269,7 @@ def ask(graph, question, thread_id, metadata=None, run_id=None):
         "answer": state.get("answer"),
         "sql": state.get("sql") if state.get("in_scope") else "",
         "notes": state.get("notes"),
+        "chart": state.get("chart") or {},
         "columns": state.get("columns", []),
         "rows": state.get("rows", []),
         "error": state.get("error"),
