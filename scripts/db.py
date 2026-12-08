@@ -1,21 +1,13 @@
-"""Shared database helpers: read .env (if present) and open a psycopg2 connection."""
+"""Admin database connection for the loaders and SQL runner (local only; never used by the deployed app)."""
 import os
+import sys
 from pathlib import Path
 
 import psycopg2
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def load_dotenv(path=ROOT / ".env"):
-    """Minimal .env reader: KEY=VALUE lines, '#' comments. Real env vars take precedence."""
-    if not path.exists():
-        return
-    for line in path.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            key, value = line.split("=", 1)
-            os.environ.setdefault(key.strip(), value.strip())
+sys.path.insert(0, str(ROOT))
+from settings import load_dotenv  # noqa: E402,F401  (shared .env reader; re-exported)
 
 
 def connect():
