@@ -45,21 +45,18 @@ def fetch(cur, sql):
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
-def main():
-    conn = connect()
-    cur = conn.cursor()
+def analyse(cur):
+    """Read the A/B views and add p-values, power, MDE and the decision.
+    Used by this script (markdown report) and by the dashboard's A/B page."""
     srm = fetch(cur, "SELECT * FROM mart.ab_srm")[0]
     results = fetch(cur, "SELECT * FROM mart.ab_results ORDER BY metric_order")
     summary = {r["variant"]: r for r in fetch(cur, "SELECT * FROM mart.ab_variant_summary")}
     naive = fetch(cur, "SELECT * FROM mart.ab_naive_session_level")[0]
     exp = fetch(cur, "SELECT * FROM core.experiments WHERE experiment_id = 1")[0]
-    conn.close()
 
     rows = []
     for r in results:
-        z = float(r["z"])
-        se = float(r["se"])
-        diff = float(r["diff"])
+        z, se, diff = float(r["z"]), float(r["se"]), float(r["diff"])
         r["p_value"] = p_value_two_sided(z)
         r["significant"] = r["p_value"] < ALPHA
         r["observed_power"] = observed_power(diff, se)
@@ -68,15 +65,28 @@ def main():
     m = {r["metric"]: r for r in rows}
 
     conv, net = m["conversion_rate"], m["net_revenue_per_user"]
-    conv_ok = conv["significant"] and float(conv["diff"]) > 0
-    net_ok = float(net["rel_lift_pct"]) >= MAX_NET_REVENUE_DROP_PCT
-    net_ci_low_pct = 100 * float(net["ci95_low"]) / float(net["control_value"])
-    srm_ok = srm["srm_verdict"] == "no SRM"
-    winner = srm_ok and conv_ok and net_ok
-
-    # Users per arm needed to detect the OBSERVED conversion lift with 80% power.
     pc, pt = float(conv["control_value"]), float(conv["treatment_value"])
-    n_needed = math.ceil((Z_ALPHA + Z_POWER_80) ** 2 * (pc * (1 - pc) + pt * (1 - pt)) / (pt - pc) ** 2)
+    a = dict(srm=srm, rows=rows, m=m, summary=summary, naive=naive, exp=exp)
+    a["conv_ok"] = conv["significant"] and float(conv["diff"]) > 0
+    a["net_ok"] = float(net["rel_lift_pct"]) >= MAX_NET_REVENUE_DROP_PCT
+    a["net_ci_low_pct"] = 100 * float(net["ci95_low"]) / float(net["control_value"])
+    a["srm_ok"] = srm["srm_verdict"] == "no SRM"
+    a["winner"] = a["srm_ok"] and a["conv_ok"] and a["net_ok"]
+    # Users per arm needed to detect the OBSERVED conversion lift with 80% power.
+    a["n_needed"] = math.ceil((Z_ALPHA + Z_POWER_80) ** 2 * (pc * (1 - pc) + pt * (1 - pt)) / (pt - pc) ** 2)
+    a["naive_p"] = p_value_two_sided(float(naive["naive_z"]))
+    return a
+
+
+def main():
+    conn = connect()
+    a = analyse(conn.cursor())
+    conn.close()
+    srm, rows, m, summary, naive, exp = a["srm"], a["rows"], a["m"], a["summary"], a["naive"], a["exp"]
+    conv, net = m["conversion_rate"], m["net_revenue_per_user"]
+    conv_ok, net_ok, srm_ok, winner = a["conv_ok"], a["net_ok"], a["srm_ok"], a["winner"]
+    net_ci_low_pct, n_needed = a["net_ci_low_pct"], a["n_needed"]
+    pc, pt = float(conv["control_value"]), float(conv["treatment_value"])
 
     fmt = lambda x, d=4: f"{float(x):,.{d}f}"
     table = ["| metric | role | control | treatment | diff | lift % | 95% CI | z | p-value | significant? | observed power | MDE (80% power) |",
