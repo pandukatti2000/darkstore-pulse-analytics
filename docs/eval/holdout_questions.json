@@ -1,0 +1,85 @@
+{
+  "description": "HELD-OUT questions for the Ask DarkStore eval. Written after the first golden-set run and before any prompt fixes; never used to tune prompts. Run once to estimate generalisation.",
+  "questions": [
+    {
+      "id": "h01",
+      "question": "What was the total discount amount given on delivered orders in 2025?",
+      "category": "kpis",
+      "difficulty": "easy",
+      "expected": "answer",
+      "gold_sql": "SELECT discounts FROM mart.kpi_overall"
+    },
+    {
+      "id": "h02",
+      "question": "Which month had the highest average order value?",
+      "category": "kpis",
+      "difficulty": "medium",
+      "expected": "answer",
+      "gold_sql": "SELECT order_month FROM mart.kpi_monthly ORDER BY aov DESC LIMIT 1"
+    },
+    {
+      "id": "h03",
+      "question": "What is the p90 delivery time for the Whitefield store?",
+      "category": "sla",
+      "difficulty": "medium",
+      "expected": "answer",
+      "gold_sql": "SELECT p90_min FROM mart.sla_by_store WHERE store_name ILIKE '%Whitefield%'"
+    },
+    {
+      "id": "h04",
+      "question": "What is the main delivery bottleneck stage at the Hebbal store?",
+      "category": "sla",
+      "difficulty": "medium",
+      "expected": "answer",
+      "gold_sql": "SELECT main_bottleneck FROM mart.sla_stage_by_store WHERE store_name ILIKE '%Hebbal%'"
+    },
+    {
+      "id": "h05",
+      "question": "How many customers are in the Hibernating segment?",
+      "category": "customers",
+      "difficulty": "easy",
+      "expected": "answer",
+      "gold_sql": "SELECT customers FROM mart.rfm_segment_summary WHERE segment = 'Hibernating'"
+    },
+    {
+      "id": "h06",
+      "question": "What is the checkout-to-order step conversion rate?",
+      "category": "funnel",
+      "difficulty": "medium",
+      "expected": "answer",
+      "gold_sql": "SELECT step_conversion_pct FROM mart.funnel_overall WHERE stage = 'order_placed'"
+    },
+    {
+      "id": "h07",
+      "question": "What is the stock-out rate for the Fruits & Vegetables category?",
+      "category": "inventory",
+      "difficulty": "medium",
+      "expected": "answer",
+      "gold_sql": "SELECT stockout_rate_pct FROM mart.inv_by_category WHERE category_name = 'Fruits & Vegetables'"
+    },
+    {
+      "id": "h08",
+      "question": "How many customers signed up through each acquisition channel?",
+      "category": "customers",
+      "difficulty": "hard",
+      "expected": "answer",
+      "gold_sql": "SELECT COALESCE(acquisition_channel, 'unknown') AS channel, COUNT(*) AS customers FROM core.customers GROUP BY 1"
+    },
+    {
+      "id": "h09",
+      "question": "How many orders were cancelled at the Bellandur store?",
+      "category": "kpis",
+      "difficulty": "hard",
+      "expected": "answer",
+      "gold_sql": "SELECT COUNT(*) FROM core.orders o JOIN core.stores s ON s.store_id = o.store_id WHERE s.locality = 'Bellandur' AND o.order_status = 'cancelled'"
+    },
+    {
+      "id": "h10",
+      "question": "Can you email this report to my manager?",
+      "category": "refusal",
+      "difficulty": "refuse",
+      "expected": "refuse",
+      "gold_sql": null
+    }
+  ]
+}
