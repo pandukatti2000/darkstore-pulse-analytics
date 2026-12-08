@@ -7,10 +7,43 @@
 --            inventory_snapshots, ab_assignments).
 --            PK/FK/CHECK constraints act as the final validation gate: if the
 --            cleaning SQL misses something, the INSERT fails loudly.
--- Caveats:   Tables are empty until the 10_* cleaning files run.
+-- Caveats:   Tables are empty until the 1x_* cleaning files run.
+--            This file drops and recreates schema core, so re-running it
+--            (via scripts/run_sql.py --all-cleaning) rebuilds everything.
 --            Standard SQL types only (ports to MySQL with minor edits:
---            BOOLEAN -> TINYINT(1)).
+--            BOOLEAN -> TINYINT(1), GENERATED ... AS IDENTITY -> AUTO_INCREMENT).
 -- =====================================================================
+
+DROP SCHEMA IF EXISTS core CASCADE;   -- CASCADE also drops dependent mart views
+CREATE SCHEMA core;
+
+-- ---------- Audit / reference ---------------------------------------
+
+-- One row per data-quality issue found during cleaning (filled by 1x_* files).
+CREATE TABLE core.dq_log (
+    log_id         INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    sql_file       VARCHAR(40)  NOT NULL,
+    table_name     VARCHAR(40)  NOT NULL,
+    issue          VARCHAR(200) NOT NULL,
+    rows_affected  INTEGER      NOT NULL,
+    action_taken   VARCHAR(300) NOT NULL
+);
+
+-- Known misspellings / short forms of localities, after normalisation
+-- (lower-case, '.' removed, '-' -> space). Filled in 11_clean_dimensions.sql.
+CREATE TABLE core.locality_alias (
+    alias_key  VARCHAR(60) PRIMARY KEY,
+    locality   VARCHAR(50) NOT NULL
+);
+
+-- One row per automated check in 19_validation_checks.sql.
+CREATE TABLE core.validation_results (
+    check_id    INTEGER      PRIMARY KEY,
+    check_name  VARCHAR(200) NOT NULL,
+    expected    VARCHAR(50)  NOT NULL,
+    actual      VARCHAR(50)  NOT NULL,
+    passed      BOOLEAN      NOT NULL
+);
 
 -- ---------- Dimensions ----------------------------------------------
 
@@ -122,12 +155,19 @@ CREATE TABLE core.order_items (
 CREATE TABLE core.deliveries (
     delivery_id       BIGINT       PRIMARY KEY,
     order_id          BIGINT       NOT NULL UNIQUE REFERENCES core.orders(order_id),
-    rider_id          INTEGER      REFERENCES core.riders(rider_id),  -- NULL if cancelled pre-assignment
+    rider_id          INTEGER      REFERENCES core.riders(rider_id),  -- NULL if cancelled, or rider unknown in source
     promised_minutes  INTEGER      NOT NULL CHECK (promised_minutes > 0),
     packed_ts         TIMESTAMP,
     picked_up_ts      TIMESTAMP,
     delivered_ts      TIMESTAMP,                                     -- NULL for cancelled orders
-    distance_km       NUMERIC(5,2) NOT NULL CHECK (distance_km > 0)
+    distance_km       NUMERIC(5,2) NOT NULL CHECK (distance_km > 0),
+    -- Can this row be used for delivery-time / SLA analysis?
+    --   valid | not_delivered (cancelled) | missing_timestamp | clock_skew | implausible_duration
+    -- Bad timestamps are flagged, not deleted: the order still happened and still counts for GMV.
+    time_quality      VARCHAR(25)  NOT NULL CHECK (time_quality IN
+                      ('valid','not_delivered','missing_timestamp','clock_skew','implausible_duration')),
+    CHECK (time_quality <> 'valid'
+           OR (delivered_ts IS NOT NULL AND delivered_ts >= picked_up_ts AND picked_up_ts >= packed_ts))
 );
 
 CREATE TABLE core.inventory_snapshots (
