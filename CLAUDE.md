@@ -45,7 +45,7 @@ interview. Treat them as a collaborator, not a spectator.
   `-- PG-specific:` comment and note the MySQL equivalent.
 - Files in `sql/` are numbered and run in order:
   - `00–09` setup (schemas, raw tables, core tables)
-  - `10–19` cleaning & validation
+  - `11–15` cleaning, `19` validation checks (`02` + `1x` rerun together)
   - `20–89` analyses (one business question per file)
   - `90–99` mart views for the dashboard
 - Every file starts with a comment header:
@@ -91,4 +91,14 @@ Git from the start with small, meaningful commits.
 ```powershell
 python data_generation/generate_data.py      # writes data/raw/*.csv + manifest
 python data_generation/load_raw.py           # creates DB/schemas, loads raw.* from CSV
+python scripts/run_sql.py --all-cleaning     # rebuilds core: 02 + 11..19 (~3 min)
+python scripts/build_cleaning_report.py      # writes docs/CLEANING_REPORT.md from DB
+python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
 ```
+
+## Data rules analysts must follow
+
+- SLA / delivery-time metrics: filter `core.deliveries.time_quality = 'valid'`.
+- Revenue metrics (GMV, AOV): delivered orders only (`order_status = 'delivered'`),
+  regardless of time_quality.
+- `core.dq_log` lists every cleaning action; `core.validation_results` every check.

@@ -9,7 +9,7 @@
 | Schema | Built by | Contents |
 |---|---|---|
 | `raw`  | `sql/01_raw_tables.sql` + `data_generation/load_raw.py` | CSVs loaded verbatim. Every column `TEXT`, so bad values survive loading and can be counted. |
-| `core` | `sql/02_core_tables.sql` (DDL) + `sql/10_*` cleaning (Phase 2) | Typed, de-duplicated, standardised tables with PK / FK / CHECK constraints. |
+| `core` | `sql/02_core_tables.sql` (DDL) + `sql/11_*`–`15_*` cleaning + `19_*` checks | Typed, de-duplicated, standardised tables with PK / FK / CHECK constraints, plus audit tables `dq_log`, `validation_results`, `locality_alias`. See [CLEANING_REPORT.md](CLEANING_REPORT.md). |
 | `mart` | `sql/9x_*` (Phase 4) | Views for the Streamlit dashboard. |
 
 ## ERD (`core` schema)
@@ -155,7 +155,7 @@ erDiagram
 | funnel_events | session × stage reached | `session_start → product_view → add_to_cart → checkout → order_placed` |
 | orders | placed order | 1:1 with the session it came from; `delivered` or `cancelled` |
 | order_items | order × product | quantities merged per product |
-| deliveries | order | 1:1 with orders; promise = 10 min; timestamps NULL for cancelled orders |
+| deliveries | order | 1:1 with orders; promise = 10 min; timestamps NULL for cancelled orders; `time_quality` says whether the row is usable for SLA analysis |
 | inventory_snapshots | store × product × day | only days the store was open; `opening + received − sold = closing` |
 | experiments / ab_assignments | experiment / customer in experiment | customer-level randomisation |
 
