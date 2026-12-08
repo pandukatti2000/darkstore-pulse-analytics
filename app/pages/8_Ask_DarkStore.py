@@ -8,8 +8,8 @@ import streamlit as st
 
 from lib.ask_charts import KINDS, build, default_spec, numeric_columns, tidy
 from lib.data import ROOT
-from lib.theme import SERIES, SERIES_DARK
-from lib.ui import chart, is_dark, page_header
+from lib.theme import SERIES
+from lib.ui import chart, page_header
 
 sys.path.insert(0, str(ROOT))            # so "assistant" (repo root package) is importable
 import settings  # noqa: E402  (.env locally, Streamlit secrets when deployed)
@@ -69,7 +69,7 @@ def chart_controls(df: pd.DataFrame, result: dict):
     y = right.selectbox("Value", y_options, index=y_options.index(spec["y"]) if spec["y"] in y_options else 0,
                         key=f"y-{key}")
     color = spec["color"] if spec["color"] not in (x, y) else None
-    chart(build(df, kind, x, y, color, series=SERIES_DARK if is_dark() else SERIES))
+    chart(build(df, kind, x, y, color, series=SERIES))
 
 
 def render(result):

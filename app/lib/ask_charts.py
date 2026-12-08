@@ -60,8 +60,9 @@ def default_spec(df: pd.DataFrame, suggested: dict | None):
 
 
 def build(df: pd.DataFrame, kind: str, x: str, y: str, color: str | None = None, series=None):
-    """One Plotly figure. `series` is the categorical palette for the current mode (lib/theme.py);
-    plotly express writes colours into the figure when it builds it, so they are passed in here."""
+    """One Plotly figure. `series` is the categorical palette (lib/theme.py): plotly express writes
+    colours into the figure when it builds it, so they are passed in here. Background, fonts and grid
+    come from Streamlit's chart theme, so they follow light/dark mode."""
     d = df.sort_values(x) if _is_time(df, x) else df.copy()
     if kind == "Pie" and pd.api.types.is_datetime64_any_dtype(d[x]):
         d[x] = d[x].dt.strftime("%b %Y")                       # "Jun 2025", not a timestamp
