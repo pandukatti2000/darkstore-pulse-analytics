@@ -1,0 +1,11 @@
+store_name,order_hour,deliveries,on_time_pct,worst_rank
+DarkStore Pulse Electronic City,19,245,8.6,1
+DarkStore Pulse Electronic City,20,281,11.7,2
+DarkStore Pulse Electronic City,18,219,17.8,3
+DarkStore Pulse Electronic City,21,232,19.8,4
+DarkStore Pulse Whitefield,20,837,20.7,5
+DarkStore Pulse Whitefield,19,755,21.2,6
+DarkStore Pulse Hebbal,20,220,25.5,7
+DarkStore Pulse Hebbal,19,219,28.3,8
+DarkStore Pulse Whitefield,18,617,28.7,9
+DarkStore Pulse Whitefield,21,678,31.7,10

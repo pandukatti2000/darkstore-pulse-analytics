@@ -1,0 +1,13 @@
+store_id,store_name,deliveries,on_time_pct,median_min,p90_min,avg_distance_km,worst_rank
+11,DarkStore Pulse Electronic City,2884,27.6,12.14,18.79,2.54,1
+8,DarkStore Pulse Whitefield,8581,40.5,10.85,16.95,2.11,2
+12,DarkStore Pulse Hebbal,2297,45.9,10.35,16.19,1.93,3
+6,DarkStore Pulse Bellandur,11235,56.6,9.48,14.88,1.70,4
+7,DarkStore Pulse Marathahalli,9210,58.1,9.37,14.43,1.70,5
+9,DarkStore Pulse JP Nagar,7500,58.8,9.32,14.42,1.70,6
+4,DarkStore Pulse Jayanagar,10792,64.1,8.88,13.87,1.59,7
+2,DarkStore Pulse HSR Layout,13269,65.1,8.85,13.63,1.59,8
+1,DarkStore Pulse Koramangala,13889,65.4,8.80,13.68,1.49,9
+3,DarkStore Pulse Indiranagar,13779,66.2,8.77,13.45,1.49,10
+10,DarkStore Pulse Malleshwaram,6225,67.9,8.63,13.31,1.49,11
+5,DarkStore Pulse BTM Layout,9686,72.7,8.30,12.73,1.39,12

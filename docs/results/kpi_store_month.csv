@@ -1,0 +1,121 @@
+store_id,store_name,order_month,delivered_orders,gmv,aov
+1,DarkStore Pulse Koramangala,2025-01-01,406,120817.00,297.58
+1,DarkStore Pulse Koramangala,2025-02-01,616,186061.00,302.05
+1,DarkStore Pulse Koramangala,2025-03-01,749,240858.00,321.57
+1,DarkStore Pulse Koramangala,2025-04-01,798,253806.00,318.05
+1,DarkStore Pulse Koramangala,2025-05-01,913,296370.00,324.61
+1,DarkStore Pulse Koramangala,2025-06-01,1061,350242.00,330.11
+1,DarkStore Pulse Koramangala,2025-07-01,1238,396800.00,320.52
+1,DarkStore Pulse Koramangala,2025-08-01,1423,454770.00,319.59
+1,DarkStore Pulse Koramangala,2025-09-01,1422,454027.00,319.29
+1,DarkStore Pulse Koramangala,2025-10-01,1869,694702.00,371.70
+1,DarkStore Pulse Koramangala,2025-11-01,1637,536282.00,327.60
+1,DarkStore Pulse Koramangala,2025-12-01,1861,600923.00,322.90
+2,DarkStore Pulse HSR Layout,2025-01-01,422,127656.00,302.50
+2,DarkStore Pulse HSR Layout,2025-02-01,548,173920.00,317.37
+2,DarkStore Pulse HSR Layout,2025-03-01,755,251153.00,332.65
+2,DarkStore Pulse HSR Layout,2025-04-01,802,251859.00,314.04
+2,DarkStore Pulse HSR Layout,2025-05-01,964,310009.00,321.59
+2,DarkStore Pulse HSR Layout,2025-06-01,1009,321464.00,318.60
+2,DarkStore Pulse HSR Layout,2025-07-01,1140,379149.00,332.59
+2,DarkStore Pulse HSR Layout,2025-08-01,1423,467721.00,328.69
+2,DarkStore Pulse HSR Layout,2025-09-01,1283,428005.00,333.60
+2,DarkStore Pulse HSR Layout,2025-10-01,1742,636030.00,365.11
+2,DarkStore Pulse HSR Layout,2025-11-01,1543,497425.00,322.38
+2,DarkStore Pulse HSR Layout,2025-12-01,1739,568918.00,327.15
+3,DarkStore Pulse Indiranagar,2025-01-01,413,128414.00,310.93
+3,DarkStore Pulse Indiranagar,2025-02-01,590,187394.00,317.62
+3,DarkStore Pulse Indiranagar,2025-03-01,881,271987.00,308.73
+3,DarkStore Pulse Indiranagar,2025-04-01,892,279834.00,313.72
+3,DarkStore Pulse Indiranagar,2025-05-01,943,289556.00,307.06
+3,DarkStore Pulse Indiranagar,2025-06-01,1065,350463.00,329.07
+3,DarkStore Pulse Indiranagar,2025-07-01,1229,395992.00,322.21
+3,DarkStore Pulse Indiranagar,2025-08-01,1423,475044.00,333.83
+3,DarkStore Pulse Indiranagar,2025-09-01,1390,453448.00,326.22
+3,DarkStore Pulse Indiranagar,2025-10-01,1842,686501.00,372.69
+3,DarkStore Pulse Indiranagar,2025-11-01,1521,492797.00,324.00
+3,DarkStore Pulse Indiranagar,2025-12-01,1688,545252.00,323.02
+4,DarkStore Pulse Jayanagar,2025-01-01,327,89171.00,272.69
+4,DarkStore Pulse Jayanagar,2025-02-01,406,120592.00,297.02
+4,DarkStore Pulse Jayanagar,2025-03-01,589,192470.00,326.77
+4,DarkStore Pulse Jayanagar,2025-04-01,633,190836.00,301.48
+4,DarkStore Pulse Jayanagar,2025-05-01,664,205200.00,309.04
+4,DarkStore Pulse Jayanagar,2025-06-01,761,239143.00,314.25
+4,DarkStore Pulse Jayanagar,2025-07-01,993,318658.00,320.90
+4,DarkStore Pulse Jayanagar,2025-08-01,1109,372212.00,335.63
+4,DarkStore Pulse Jayanagar,2025-09-01,1169,383175.00,327.78
+4,DarkStore Pulse Jayanagar,2025-10-01,1512,546800.00,361.64
+4,DarkStore Pulse Jayanagar,2025-11-01,1255,420721.00,335.24
+4,DarkStore Pulse Jayanagar,2025-12-01,1459,475296.00,325.77
+5,DarkStore Pulse BTM Layout,2025-01-01,302,89258.00,295.56
+5,DarkStore Pulse BTM Layout,2025-02-01,457,140123.00,306.61
+5,DarkStore Pulse BTM Layout,2025-03-01,605,197876.00,327.07
+5,DarkStore Pulse BTM Layout,2025-04-01,560,175921.00,314.14
+5,DarkStore Pulse BTM Layout,2025-05-01,690,217916.00,315.82
+5,DarkStore Pulse BTM Layout,2025-06-01,721,227960.00,316.17
+5,DarkStore Pulse BTM Layout,2025-07-01,859,270202.00,314.55
+5,DarkStore Pulse BTM Layout,2025-08-01,997,328288.00,329.28
+5,DarkStore Pulse BTM Layout,2025-09-01,977,317797.00,325.28
+5,DarkStore Pulse BTM Layout,2025-10-01,1276,459878.00,360.41
+5,DarkStore Pulse BTM Layout,2025-11-01,1057,335006.00,316.94
+5,DarkStore Pulse BTM Layout,2025-12-01,1257,405524.00,322.61
+6,DarkStore Pulse Bellandur,2025-01-01,342,95461.00,279.13
+6,DarkStore Pulse Bellandur,2025-02-01,451,134950.00,299.22
+6,DarkStore Pulse Bellandur,2025-03-01,603,198205.00,328.70
+6,DarkStore Pulse Bellandur,2025-04-01,680,218792.00,321.75
+6,DarkStore Pulse Bellandur,2025-05-01,806,256737.00,318.53
+6,DarkStore Pulse Bellandur,2025-06-01,847,270456.00,319.31
+6,DarkStore Pulse Bellandur,2025-07-01,993,313282.00,315.49
+6,DarkStore Pulse Bellandur,2025-08-01,1121,361392.00,322.38
+6,DarkStore Pulse Bellandur,2025-09-01,1114,362342.00,325.26
+6,DarkStore Pulse Bellandur,2025-10-01,1526,537671.00,352.34
+6,DarkStore Pulse Bellandur,2025-11-01,1350,430968.00,319.24
+6,DarkStore Pulse Bellandur,2025-12-01,1479,464038.00,313.75
+7,DarkStore Pulse Marathahalli,2025-02-01,297,89728.00,302.11
+7,DarkStore Pulse Marathahalli,2025-03-01,552,182586.00,330.77
+7,DarkStore Pulse Marathahalli,2025-04-01,547,165989.00,303.45
+7,DarkStore Pulse Marathahalli,2025-05-01,675,201873.00,299.07
+7,DarkStore Pulse Marathahalli,2025-06-01,748,245687.00,328.46
+7,DarkStore Pulse Marathahalli,2025-07-01,839,251023.00,299.19
+7,DarkStore Pulse Marathahalli,2025-08-01,989,318377.00,321.92
+7,DarkStore Pulse Marathahalli,2025-09-01,987,300609.00,304.57
+7,DarkStore Pulse Marathahalli,2025-10-01,1275,419576.00,329.08
+7,DarkStore Pulse Marathahalli,2025-11-01,1122,348316.00,310.44
+7,DarkStore Pulse Marathahalli,2025-12-01,1247,375467.00,301.10
+8,DarkStore Pulse Whitefield,2025-03-01,347,107199.00,308.93
+8,DarkStore Pulse Whitefield,2025-04-01,608,186048.00,306.00
+8,DarkStore Pulse Whitefield,2025-05-01,598,184690.00,308.85
+8,DarkStore Pulse Whitefield,2025-06-01,673,204217.00,303.44
+8,DarkStore Pulse Whitefield,2025-07-01,770,235774.00,306.20
+8,DarkStore Pulse Whitefield,2025-08-01,963,321164.00,333.50
+8,DarkStore Pulse Whitefield,2025-09-01,923,301516.00,326.67
+8,DarkStore Pulse Whitefield,2025-10-01,1369,498234.00,363.94
+8,DarkStore Pulse Whitefield,2025-11-01,1133,365485.00,322.58
+8,DarkStore Pulse Whitefield,2025-12-01,1258,396469.00,315.16
+9,DarkStore Pulse JP Nagar,2025-04-01,337,109094.00,323.72
+9,DarkStore Pulse JP Nagar,2025-05-01,519,152499.00,293.83
+9,DarkStore Pulse JP Nagar,2025-06-01,611,191822.00,313.95
+9,DarkStore Pulse JP Nagar,2025-07-01,790,248026.00,313.96
+9,DarkStore Pulse JP Nagar,2025-08-01,936,324178.00,346.34
+9,DarkStore Pulse JP Nagar,2025-09-01,921,301915.00,327.81
+9,DarkStore Pulse JP Nagar,2025-10-01,1235,439930.00,356.22
+9,DarkStore Pulse JP Nagar,2025-11-01,1016,330444.00,325.24
+9,DarkStore Pulse JP Nagar,2025-12-01,1193,376886.00,315.91
+10,DarkStore Pulse Malleshwaram,2025-05-01,339,104075.00,307.01
+10,DarkStore Pulse Malleshwaram,2025-06-01,509,160450.00,315.23
+10,DarkStore Pulse Malleshwaram,2025-07-01,609,189162.00,310.61
+10,DarkStore Pulse Malleshwaram,2025-08-01,782,253034.00,323.57
+10,DarkStore Pulse Malleshwaram,2025-09-01,772,248439.00,321.81
+10,DarkStore Pulse Malleshwaram,2025-10-01,1098,397937.00,362.42
+10,DarkStore Pulse Malleshwaram,2025-11-01,971,312089.00,321.41
+10,DarkStore Pulse Malleshwaram,2025-12-01,1191,389150.00,326.74
+11,DarkStore Pulse Electronic City,2025-07-01,254,76148.00,299.80
+11,DarkStore Pulse Electronic City,2025-08-01,364,115863.00,318.30
+11,DarkStore Pulse Electronic City,2025-09-01,383,122914.00,320.92
+11,DarkStore Pulse Electronic City,2025-10-01,617,236546.00,383.38
+11,DarkStore Pulse Electronic City,2025-11-01,600,187873.00,313.12
+11,DarkStore Pulse Electronic City,2025-12-01,686,219644.00,320.18
+12,DarkStore Pulse Hebbal,2025-09-01,373,117569.00,315.20
+12,DarkStore Pulse Hebbal,2025-10-01,645,204654.00,317.29
+12,DarkStore Pulse Hebbal,2025-11-01,571,171540.00,300.42
+12,DarkStore Pulse Hebbal,2025-12-01,728,212145.00,291.41

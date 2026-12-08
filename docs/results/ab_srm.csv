@@ -1,0 +1,2 @@
+n_control,n_treatment,n_total,pct_control,chi_square,critical_value_alpha_05,srm_verdict
+2838,2823,5661,50.13,0.0397,3.841,no SRM

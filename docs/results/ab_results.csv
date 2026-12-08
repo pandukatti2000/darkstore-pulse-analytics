@@ -1,0 +1,5 @@
+metric_order,metric,role,n_control,n_treatment,control_value,treatment_value,diff,rel_lift_pct,se,ci95_low,ci95_high,z
+1,conversion_rate,primary,2838,2823,0.7283,0.7485,0.0202,2.77,0.011679,-0.0027,0.0431,1.726
+2,net_revenue_per_user,guardrail,2838,2823,502.8282,509.6482,6.8200,1.36,17.961510,-28.3846,42.0245,0.380
+3,delivery_fee_revenue_per_user,guardrail,2838,2823,15.2748,10.9671,-4.3078,-28.20,0.565804,-5.4168,-3.1988,-7.614
+4,aov,guardrail,4462,4640,318.6726,312.0280,-6.6446,-2.09,5.172648,-16.7829,3.4938,-1.285

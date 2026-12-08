@@ -1,0 +1,13 @@
+store_id,store_name,store_product_days,stockout_days,stockout_rate_pct,lost_units_est,lost_revenue_est,lost_revenue_pct_of_sales,worst_rank
+7,DarkStore Pulse Marathahalli,41416,3233,7.81,336,29751,1.01,1
+12,DarkStore Pulse Hebbal,15128,889,5.88,69,7107,0.99,2
+6,DarkStore Pulse Bellandur,45260,1134,2.51,29,3207,0.09,3
+8,DarkStore Pulse Whitefield,37944,915,2.41,23,3046,0.11,4
+1,DarkStore Pulse Koramangala,45260,1014,2.24,23,1999,0.04,5
+3,DarkStore Pulse Indiranagar,45260,996,2.20,26,1719,0.04,6
+5,DarkStore Pulse BTM Layout,45260,987,2.18,21,1777,0.05,7
+2,DarkStore Pulse HSR Layout,45260,981,2.17,26,1165,0.03,8
+10,DarkStore Pulse Malleshwaram,30380,656,2.16,13,1044,0.05,9
+9,DarkStore Pulse JP Nagar,34100,719,2.11,11,983,0.04,10
+4,DarkStore Pulse Jayanagar,45260,936,2.07,18,1955,0.05,11
+11,DarkStore Pulse Electronic City,22816,433,1.90,8,413,0.04,12

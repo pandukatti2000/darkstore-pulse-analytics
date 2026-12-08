@@ -46,8 +46,9 @@ interview. Treat them as a collaborator, not a spectator.
 - Files in `sql/` are numbered and run in order:
   - `00–09` setup (schemas, raw tables, core tables)
   - `11–15` cleaning, `19` validation checks (`02` + `1x` rerun together)
-  - `20–89` analyses (one business question per file)
-  - `90–99` mart views for the dashboard
+  - `20–89` analyses (one business question per file); each creates named views in `mart`
+    (the dashboard and the assistant read these views, so logic exists once)
+  - `90–99` extra dashboard-only mart views, if needed
 - Every file starts with a comment header:
   ```sql
   -- =====================================================================
@@ -93,6 +94,8 @@ python data_generation/generate_data.py      # writes data/raw/*.csv + manifest
 python data_generation/load_raw.py           # creates DB/schemas, loads raw.* from CSV
 python scripts/run_sql.py --all-cleaning     # rebuilds core: 02 + 11..19 (~3 min)
 python scripts/build_cleaning_report.py      # writes docs/CLEANING_REPORT.md from DB
+python scripts/run_sql.py --all-analyses     # (re)creates mart views from sql/2x_*
+python scripts/export_results.py             # writes docs/results/* (evidence for README numbers)
 python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
 ```
 
@@ -102,3 +105,4 @@ python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
 - Revenue metrics (GMV, AOV): delivered orders only (`order_status = 'delivered'`),
   regardless of time_quality.
 - `core.dq_log` lists every cleaning action; `core.validation_results` every check.
+- Metric definitions live in `docs/METRICS_GLOSSARY.md`; README numbers must come from `docs/results/`.

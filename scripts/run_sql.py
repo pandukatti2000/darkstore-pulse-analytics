@@ -3,6 +3,7 @@ Run SQL files in order, or a single ad-hoc query.
 
     python scripts/run_sql.py sql/10_clean_dimensions.sql sql/11_clean_facts.sql
     python scripts/run_sql.py --all-cleaning          # rebuild core: 02_core_tables.sql + every sql/1x_*.sql
+    python scripts/run_sql.py --all-analyses          # (re)create mart views: every sql/2x_*.sql
     python scripts/run_sql.py -q "SELECT COUNT(*) FROM core.orders"
 
 Each file runs in its own transaction: if any statement fails, that file is rolled back.
@@ -42,12 +43,15 @@ def main():
     ap.add_argument("files", nargs="*")
     ap.add_argument("-q", "--query")
     ap.add_argument("--all-cleaning", action="store_true")
+    ap.add_argument("--all-analyses", action="store_true")
     args = ap.parse_args()
 
     files = list(args.files)
     if args.all_cleaning:
         files += [str(ROOT / "sql" / "02_core_tables.sql")]
         files += sorted(str(p) for p in (ROOT / "sql").glob("1[0-9]_*.sql"))
+    if args.all_analyses:
+        files += sorted(str(p) for p in (ROOT / "sql").glob("2[0-9]_*.sql"))
     conn = connect()
     try:
         if args.query:

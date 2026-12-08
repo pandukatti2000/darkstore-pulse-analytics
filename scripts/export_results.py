@@ -1,0 +1,114 @@
+"""
+Export Phase 3 analysis results from the mart views to docs/results/.
+
+    python scripts/export_results.py
+
+Writes
+  docs/results/<view>.csv          one CSV per summary view (full result)
+  docs/results/ANALYSIS_RESULTS.md all summary views as markdown tables
+  docs/results/AB_TEST_REPORT.md   via scripts/ab_test_report.py
+
+These files are the evidence behind every number quoted in the README: if a
+number is not in here, it should not be in the README.
+Row-level building-block views (mart.delivered_orders, mart.sla_deliveries,
+mart.inv_daily, ...) are not exported; they are inputs, not results.
+"""
+import csv
+import json
+from datetime import date
+
+import ab_test_report
+from db import ROOT, connect
+
+OUT_DIR = ROOT / "docs" / "results"
+MANIFEST = ROOT / "data" / "raw" / "generation_manifest.json"
+
+# (sql file, view, ORDER BY) — the order here is the order in ANALYSIS_RESULTS.md
+VIEWS = [
+    ("21_business_kpis.sql", "kpi_overall", "1"),
+    ("21_business_kpis.sql", "kpi_monthly", "order_month"),
+    ("21_business_kpis.sql", "kpi_store_scorecard", "gmv_rank"),
+    ("21_business_kpis.sql", "kpi_store_month", "store_id, order_month"),
+    ("22_delivery_sla.sql", "sla_overall", "1"),
+    ("22_delivery_sla.sql", "sla_by_store", "worst_rank"),
+    ("22_delivery_sla.sql", "sla_by_hour", "order_hour"),
+    ("22_delivery_sla.sql", "sla_by_month_weather", "order_month, day_type"),
+    ("22_delivery_sla.sql", "sla_stage_by_store", "store_id"),
+    ("22_delivery_sla.sql", "sla_worst_cells", "worst_rank"),
+    ("23_customer_cohorts.sql", "cohort_retention", "cohort_month, month_number"),
+    ("23_customer_cohorts.sql", "cohort_order_gaps", "cohort_month"),
+    ("24_rfm_segmentation.sql", "rfm_segment_summary", "gmv DESC"),
+    ("25_conversion_funnel.sql", "funnel_overall", "stage_order"),
+    ("25_conversion_funnel.sql", "funnel_by_segment", "dimension, dim_value, stage_order"),
+    ("26_ab_test_free_delivery.sql", "ab_srm", "1"),
+    ("26_ab_test_free_delivery.sql", "ab_variant_summary", "variant"),
+    ("26_ab_test_free_delivery.sql", "ab_results", "metric_order"),
+    ("26_ab_test_free_delivery.sql", "ab_naive_session_level", "1"),
+    ("27_inventory_health.sql", "inv_by_store", "worst_rank"),
+    ("27_inventory_health.sql", "inv_by_category", "stockout_rate_pct DESC"),
+    ("27_inventory_health.sql", "inv_by_month", "snapshot_month"),
+    ("27_inventory_health.sql", "inv_top_lost_skus", "rnk"),
+    ("27_inventory_health.sql", "inv_dead_stock", "stock_value_at_cost DESC"),
+]
+MD_MAX_ROWS = 40          # long tables are truncated in the markdown digest (CSV has all rows)
+
+
+def md_table(cols, rows):
+    out = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    out += ["| " + " | ".join("" if v is None else str(v) for v in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    conn = connect()
+    cur = conn.cursor()
+    sections, current_file = [], None
+
+    for sql_file, view, order_by in VIEWS:
+        cur.execute(f"SELECT * FROM mart.{view} ORDER BY {order_by}")
+        cols = [d[0] for d in cur.description]
+        rows = cur.fetchall()
+        with open(OUT_DIR / f"{view}.csv", "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh)
+            w.writerow(cols)
+            w.writerows(rows)
+        if sql_file != current_file:
+            sections.append(f"\n## `sql/{sql_file}`\n")
+            current_file = sql_file
+        note = f"\n_Showing {MD_MAX_ROWS} of {len(rows)} rows; full result in `{view}.csv`._\n" \
+            if len(rows) > MD_MAX_ROWS else ""
+        sections.append(f"### `mart.{view}`\n\n{md_table(cols, rows[:MD_MAX_ROWS])}\n{note}")
+        print(f"exported mart.{view:28} {len(rows):>5} rows")
+
+    # Lost-sales estimate vs the generator's ground truth (only possible with synthetic data).
+    cur.execute("SELECT ROUND(SUM(lost_units_est), 0), ROUND(SUM(lost_revenue_est), 0) FROM mart.inv_daily")
+    est_units, est_rev = cur.fetchone()
+    conn.close()
+    true_units = json.loads(MANIFEST.read_text())["lost_units_due_to_stockouts"]
+    sections.append(f"""
+### Lost-sales estimate vs ground truth
+
+| measure | units |
+|---|---|
+| Estimated lost units (`mart.inv_daily`, 28-day in-stock average method) | {int(est_units):,} |
+| True lost units recorded by the generator (`generation_manifest.json`) | {true_units:,} |
+| Share of true lost units captured by the estimate | {100 * float(est_units) / true_units:.1f}% |
+
+Estimated lost revenue: Rs {int(est_rev):,}. Because the estimate captures only a small share of
+the true lost units, treat it as a **lower bound**. Stock-outs happen on high-demand days, and an
+end-of-day snapshot cannot see how many customers wanted the item after the shelf emptied.
+""")
+
+    md = (f"# Phase 3 Analysis Results\n\n"
+          f"> **Synthetic data.** Generated by `scripts/export_results.py` from the `mart` views "
+          f"created in `sql/21_*` … `sql/27_*` (last built {date.today().isoformat()}). "
+          f"Do not edit numbers by hand. The A/B test write-up is in "
+          f"[AB_TEST_REPORT.md](AB_TEST_REPORT.md).\n" + "\n".join(sections))
+    (OUT_DIR / "ANALYSIS_RESULTS.md").write_text(md, encoding="utf-8")
+    print(f"wrote docs/results/ANALYSIS_RESULTS.md  |  lost units est {int(est_units):,} vs true {true_units:,}")
+    ab_test_report.main()
+
+
+if __name__ == "__main__":
+    main()

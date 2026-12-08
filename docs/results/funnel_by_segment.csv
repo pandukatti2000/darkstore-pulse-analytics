@@ -1,0 +1,146 @@
+dimension,dim_value,stage_order,stage,sessions,pct_of_sessions,step_conversion_pct,step_drop_off_pct
+device_os,android,1,session_start,270647,100.0,,
+device_os,android,2,product_view,234367,86.6,86.6,13.4
+device_os,android,3,add_to_cart,126508,46.7,54.0,46.0
+device_os,android,4,checkout,97832,36.1,77.3,22.7
+device_os,android,5,order_placed,81543,30.1,83.4,16.6
+device_os,ios,1,session_start,102132,100.0,,
+device_os,ios,2,product_view,88518,86.7,86.7,13.3
+device_os,ios,3,add_to_cart,47848,46.8,54.1,45.9
+device_os,ios,4,checkout,37001,36.2,77.3,22.7
+device_os,ios,5,order_placed,30870,30.2,83.4,16.6
+month,2025-01-01,1,session_start,6186,100.0,,
+month,2025-01-01,2,product_view,5501,88.9,88.9,11.1
+month,2025-01-01,3,add_to_cart,3338,54.0,60.7,39.3
+month,2025-01-01,4,checkout,2704,43.7,81.0,19.0
+month,2025-01-01,5,order_placed,2253,36.4,83.3,16.7
+month,2025-02-01,1,session_start,10513,100.0,,
+month,2025-02-01,2,product_view,9129,86.8,86.8,13.2
+month,2025-02-01,3,add_to_cart,5157,49.1,56.5,43.5
+month,2025-02-01,4,checkout,4103,39.0,79.6,20.4
+month,2025-02-01,5,order_placed,3421,32.5,83.4,16.6
+month,2025-03-01,1,session_start,17328,100.0,,
+month,2025-03-01,2,product_view,15060,86.9,86.9,13.1
+month,2025-03-01,3,add_to_cart,8123,46.9,53.9,46.1
+month,2025-03-01,4,checkout,6259,36.1,77.1,22.9
+month,2025-03-01,5,order_placed,5184,29.9,82.8,17.2
+month,2025-04-01,1,session_start,19349,100.0,,
+month,2025-04-01,2,product_view,16805,86.9,86.9,13.1
+month,2025-04-01,3,add_to_cart,9277,47.9,55.2,44.8
+month,2025-04-01,4,checkout,7227,37.4,77.9,22.1
+month,2025-04-01,5,order_placed,5968,30.8,82.6,17.4
+month,2025-05-01,1,session_start,24423,100.0,,
+month,2025-05-01,2,product_view,21179,86.7,86.7,13.3
+month,2025-05-01,3,add_to_cart,11398,46.7,53.8,46.2
+month,2025-05-01,4,checkout,8816,36.1,77.3,22.7
+month,2025-05-01,5,order_placed,7284,29.8,82.6,17.4
+month,2025-06-01,1,session_start,27566,100.0,,
+month,2025-06-01,2,product_view,23909,86.7,86.7,13.3
+month,2025-06-01,3,add_to_cart,12836,46.6,53.7,46.3
+month,2025-06-01,4,checkout,9909,35.9,77.2,22.8
+month,2025-06-01,5,order_placed,8184,29.7,82.6,17.4
+month,2025-07-01,1,session_start,32363,100.0,,
+month,2025-07-01,2,product_view,28102,86.8,86.8,13.2
+month,2025-07-01,3,add_to_cart,15223,47.0,54.2,45.8
+month,2025-07-01,4,checkout,11792,36.4,77.5,22.5
+month,2025-07-01,5,order_placed,9908,30.6,84.0,16.0
+month,2025-08-01,1,session_start,39015,100.0,,
+month,2025-08-01,2,product_view,33752,86.5,86.5,13.5
+month,2025-08-01,3,add_to_cart,18157,46.5,53.8,46.2
+month,2025-08-01,4,checkout,14063,36.0,77.5,22.5
+month,2025-08-01,5,order_placed,11778,30.2,83.8,16.2
+month,2025-09-01,1,session_start,40197,100.0,,
+month,2025-09-01,2,product_view,34806,86.6,86.6,13.4
+month,2025-09-01,3,add_to_cart,18693,46.5,53.7,46.3
+month,2025-09-01,4,checkout,14384,35.8,76.9,23.1
+month,2025-09-01,5,order_placed,11984,29.8,83.3,16.7
+month,2025-10-01,1,session_start,54189,100.0,,
+month,2025-10-01,2,product_view,46803,86.4,86.4,13.6
+month,2025-10-01,3,add_to_cart,25258,46.6,54.0,46.0
+month,2025-10-01,4,checkout,19389,35.8,76.8,23.2
+month,2025-10-01,5,order_placed,16340,30.2,84.3,15.7
+month,2025-11-01,1,session_start,47888,100.0,,
+month,2025-11-01,2,product_view,41366,86.4,86.4,13.6
+month,2025-11-01,3,add_to_cart,22061,46.1,53.3,46.7
+month,2025-11-01,4,checkout,16920,35.3,76.7,23.3
+month,2025-11-01,5,order_placed,14031,29.3,82.9,17.1
+month,2025-12-01,1,session_start,53762,100.0,,
+month,2025-12-01,2,product_view,46473,86.4,86.4,13.6
+month,2025-12-01,3,add_to_cart,24835,46.2,53.4,46.6
+month,2025-12-01,4,checkout,19267,35.8,77.6,22.4
+month,2025-12-01,5,order_placed,16078,29.9,83.4,16.6
+overall,all,1,session_start,372779,100.0,,
+overall,all,2,product_view,322885,86.6,86.6,13.4
+overall,all,3,add_to_cart,174356,46.8,54.0,46.0
+overall,all,4,checkout,134833,36.2,77.3,22.7
+overall,all,5,order_placed,112413,30.2,83.4,16.6
+session_type,first_session,1,session_start,23997,100.0,,
+session_type,first_session,2,product_view,23251,96.9,96.9,3.1
+session_type,first_session,3,add_to_cart,18518,77.2,79.6,20.4
+session_type,first_session,4,checkout,16345,68.1,88.3,11.7
+session_type,first_session,5,order_placed,14010,58.4,85.7,14.3
+session_type,returning_session,1,session_start,348782,100.0,,
+session_type,returning_session,2,product_view,299634,85.9,85.9,14.1
+session_type,returning_session,3,add_to_cart,155838,44.7,52.0,48.0
+session_type,returning_session,4,checkout,118488,34.0,76.0,24.0
+session_type,returning_session,5,order_placed,98403,28.2,83.0,17.0
+store,DarkStore Pulse Bellandur,1,session_start,38966,100.0,,
+store,DarkStore Pulse Bellandur,2,product_view,33736,86.6,86.6,13.4
+store,DarkStore Pulse Bellandur,3,add_to_cart,17986,46.2,53.3,46.7
+store,DarkStore Pulse Bellandur,4,checkout,13826,35.5,76.9,23.1
+store,DarkStore Pulse Bellandur,5,order_placed,11539,29.6,83.5,16.5
+store,DarkStore Pulse BTM Layout,1,session_start,33139,100.0,,
+store,DarkStore Pulse BTM Layout,2,product_view,28768,86.8,86.8,13.2
+store,DarkStore Pulse BTM Layout,3,add_to_cart,15508,46.8,53.9,46.1
+store,DarkStore Pulse BTM Layout,4,checkout,11920,36.0,76.9,23.1
+store,DarkStore Pulse BTM Layout,5,order_placed,9973,30.1,83.7,16.3
+store,DarkStore Pulse Electronic City,1,session_start,9406,100.0,,
+store,DarkStore Pulse Electronic City,2,product_view,8201,87.2,87.2,12.8
+store,DarkStore Pulse Electronic City,3,add_to_cart,4532,48.2,55.3,44.7
+store,DarkStore Pulse Electronic City,4,checkout,3501,37.2,77.3,22.7
+store,DarkStore Pulse Electronic City,5,order_placed,2954,31.4,84.4,15.6
+store,DarkStore Pulse Hebbal,1,session_start,7677,100.0,,
+store,DarkStore Pulse Hebbal,2,product_view,6682,87.0,87.0,13.0
+store,DarkStore Pulse Hebbal,3,add_to_cart,3654,47.6,54.7,45.3
+store,DarkStore Pulse Hebbal,4,checkout,2847,37.1,77.9,22.1
+store,DarkStore Pulse Hebbal,5,order_placed,2358,30.7,82.8,17.2
+store,DarkStore Pulse HSR Layout,1,session_start,45303,100.0,,
+store,DarkStore Pulse HSR Layout,2,product_view,39148,86.4,86.4,13.6
+store,DarkStore Pulse HSR Layout,3,add_to_cart,21150,46.7,54.0,46.0
+store,DarkStore Pulse HSR Layout,4,checkout,16374,36.1,77.4,22.6
+store,DarkStore Pulse HSR Layout,5,order_placed,13674,30.2,83.5,16.5
+store,DarkStore Pulse Indiranagar,1,session_start,47209,100.0,,
+store,DarkStore Pulse Indiranagar,2,product_view,40794,86.4,86.4,13.6
+store,DarkStore Pulse Indiranagar,3,add_to_cart,22002,46.6,53.9,46.1
+store,DarkStore Pulse Indiranagar,4,checkout,16961,35.9,77.1,22.9
+store,DarkStore Pulse Indiranagar,5,order_placed,14158,30.0,83.5,16.5
+store,DarkStore Pulse Jayanagar,1,session_start,37236,100.0,,
+store,DarkStore Pulse Jayanagar,2,product_view,32265,86.7,86.7,13.3
+store,DarkStore Pulse Jayanagar,3,add_to_cart,17286,46.4,53.6,46.4
+store,DarkStore Pulse Jayanagar,4,checkout,13374,35.9,77.4,22.6
+store,DarkStore Pulse Jayanagar,5,order_placed,11101,29.8,83.0,17.0
+store,DarkStore Pulse JP Nagar,1,session_start,25197,100.0,,
+store,DarkStore Pulse JP Nagar,2,product_view,21856,86.7,86.7,13.3
+store,DarkStore Pulse JP Nagar,3,add_to_cart,11946,47.4,54.7,45.3
+store,DarkStore Pulse JP Nagar,4,checkout,9315,37.0,78.0,22.0
+store,DarkStore Pulse JP Nagar,5,order_placed,7721,30.6,82.9,17.1
+store,DarkStore Pulse Koramangala,1,session_start,47297,100.0,,
+store,DarkStore Pulse Koramangala,2,product_view,40913,86.5,86.5,13.5
+store,DarkStore Pulse Koramangala,3,add_to_cart,22089,46.7,54.0,46.0
+store,DarkStore Pulse Koramangala,4,checkout,17114,36.2,77.5,22.5
+store,DarkStore Pulse Koramangala,5,order_placed,14270,30.2,83.4,16.6
+store,DarkStore Pulse Malleshwaram,1,session_start,20929,100.0,,
+store,DarkStore Pulse Malleshwaram,2,product_view,18085,86.4,86.4,13.6
+store,DarkStore Pulse Malleshwaram,3,add_to_cart,9816,46.9,54.3,45.7
+store,DarkStore Pulse Malleshwaram,4,checkout,7559,36.1,77.0,23.0
+store,DarkStore Pulse Malleshwaram,5,order_placed,6396,30.6,84.6,15.4
+store,DarkStore Pulse Marathahalli,1,session_start,31763,100.0,,
+store,DarkStore Pulse Marathahalli,2,product_view,27494,86.6,86.6,13.4
+store,DarkStore Pulse Marathahalli,3,add_to_cart,14839,46.7,54.0,46.0
+store,DarkStore Pulse Marathahalli,4,checkout,11500,36.2,77.5,22.5
+store,DarkStore Pulse Marathahalli,5,order_placed,9458,29.8,82.2,17.8
+store,DarkStore Pulse Whitefield,1,session_start,28657,100.0,,
+store,DarkStore Pulse Whitefield,2,product_view,24943,87.0,87.0,13.0
+store,DarkStore Pulse Whitefield,3,add_to_cart,13548,47.3,54.3,45.7
+store,DarkStore Pulse Whitefield,4,checkout,10542,36.8,77.8,22.2
+store,DarkStore Pulse Whitefield,5,order_placed,8811,30.7,83.6,16.4

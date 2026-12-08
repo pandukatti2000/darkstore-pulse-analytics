@@ -1,0 +1,13 @@
+store_id,store_name,locality,opened_date,days_open,delivered_orders,orders_per_open_day,gmv,gmv_per_open_day,net_revenue,aov,customers,repeat_rate_pct,cancel_rate_pct,gmv_rank,gmv_per_day_rank
+1,DarkStore Pulse Koramangala,Koramangala,2025-01-01,365,13993,38.3,4585658.00,12563,4592602.10,327.71,2527,66.5,1.94,1,1
+3,DarkStore Pulse Indiranagar,Indiranagar,2025-01-01,365,13877,38.0,4556682.00,12484,4567942.10,328.36,2412,65.4,1.98,2,2
+2,DarkStore Pulse HSR Layout,HSR Layout,2025-01-01,365,13370,36.6,4413309.00,12091,4419648.00,330.09,2319,66.3,2.22,3,3
+6,DarkStore Pulse Bellandur,Bellandur,2025-01-01,365,11312,31.0,3644294.00,9984,3649290.40,322.16,1998,64.7,1.97,4,4
+4,DarkStore Pulse Jayanagar,Jayanagar,2025-01-01,365,10877,29.8,3554274.00,9738,3564220.50,326.77,1838,66.6,2.02,5,5
+5,DarkStore Pulse BTM Layout,BTM Layout,2025-01-01,365,9758,26.7,3165749.00,8673,3170139.70,324.43,1771,66.1,2.16,6,9
+7,DarkStore Pulse Marathahalli,Marathahalli,2025-02-01,334,9278,27.8,2899231.00,8680,2913255.80,312.48,1668,65.1,1.90,7,8
+8,DarkStore Pulse Whitefield,Whitefield,2025-03-01,306,8642,28.2,2800796.00,9153,2804401.30,324.09,1616,66.3,1.92,8,6
+9,DarkStore Pulse JP Nagar,JP Nagar,2025-04-01,275,7558,27.5,2474794.00,8999,2474347.70,327.44,1434,65.8,2.11,9,7
+10,DarkStore Pulse Malleshwaram,Malleshwaram,2025-05-01,245,6271,25.6,2054336.00,8385,2051119.30,327.59,1241,66.6,1.95,10,10
+11,DarkStore Pulse Electronic City,Electronic City,2025-07-01,184,2904,15.8,958988.00,5212,955711.40,330.23,620,66.1,1.69,11,12
+12,DarkStore Pulse Hebbal,Hebbal,2025-09-01,122,2317,19.0,705908.00,5786,701975.70,304.66,674,62.8,1.74,12,11
