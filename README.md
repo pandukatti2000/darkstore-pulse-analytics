@@ -1,8 +1,8 @@
 # DarkStore Pulse — Quick-Commerce Operations & Growth Analytics (Bengaluru)
 
-[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://LIVE-APP-URL.streamlit.app)
+[![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://darkstore-pulse.streamlit.app)
 
-**Live demo:** https://LIVE-APP-URL.streamlit.app (placeholder until deployment)  
+**Live demo:** https://darkstore-pulse.streamlit.app  
 _Free hosting: if nobody has opened the app for a while it is asleep, and the first load can take
 ~30 seconds while the app and its database wake up. How it is deployed: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)._
 

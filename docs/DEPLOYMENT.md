@@ -96,7 +96,7 @@ git ls-files | Select-String -Pattern "\.env$|secrets\.toml$"
    `.streamlit/secrets.toml.example` as the template, with `READONLY_DATABASE_URL` set to the value
    of `NEON_READONLY_DATABASE_URL` from `.env`.
 5. **Deploy**. The first build installs `requirements.txt` (a few minutes).
-6. Put the app URL into the README badge (replace `LIVE-APP-URL`).
+6. Put the app URL into the README badge and live-demo line (this deployment: https://darkstore-pulse.streamlit.app).
 
 ## Redeploying
 
