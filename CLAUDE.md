@@ -96,6 +96,7 @@ python scripts/run_sql.py --all-cleaning     # rebuilds core: 02 + 11..19 (~3 mi
 python scripts/build_cleaning_report.py      # writes docs/CLEANING_REPORT.md from DB
 python scripts/run_sql.py --all-analyses     # (re)creates mart views from sql/2x_*
 python scripts/export_results.py             # writes docs/results/* (evidence for README numbers)
+python scripts/check_sql_solutions.py --fill # runs docs/SQL_SOLUTIONS.md blocks, writes Check lines
 python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
 ```
 
