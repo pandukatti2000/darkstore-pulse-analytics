@@ -1,7 +1,7 @@
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib.data import _conn
+from lib.data import with_cursor
 from lib.theme import MUTED, SERIES
 from lib.ui import chart, page_header, source, status_badge
 
@@ -13,8 +13,7 @@ page_header("A/B Test: Free-Delivery Threshold",
 
 @st.cache_data(ttl=600, show_spinner=False)
 def load():
-    with _conn().cursor() as cur:
-        return ab.analyse(cur)
+    return with_cursor(ab.analyse)
 
 
 a = load()
