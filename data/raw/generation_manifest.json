@@ -1,0 +1,169 @@
+{
+  "seed": 2025,
+  "period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "note": "Synthetic data. Counts are what the generator produced; issues are deliberately planted.",
+  "rows_before_planting_issues": {
+    "stores": 12,
+    "categories": 12,
+    "products": 124,
+    "customers": 24000,
+    "riders": 353,
+    "weather_daily": 365,
+    "app_sessions": 372779,
+    "funnel_events": 1117266,
+    "orders": 112413,
+    "order_items": 288750,
+    "deliveries": 112413,
+    "inventory_snapshots": 453344,
+    "experiments": 1,
+    "ab_assignments": 5661
+  },
+  "rows_in_raw_csv": {
+    "stores": 12,
+    "categories": 12,
+    "products": 124,
+    "customers": 24120,
+    "riders": 353,
+    "weather_daily": 365,
+    "app_sessions": 372779,
+    "funnel_events": 1122852,
+    "orders": 112863,
+    "order_items": 289631,
+    "deliveries": 112413,
+    "inventory_snapshots": 453797,
+    "experiments": 1,
+    "ab_assignments": 5661
+  },
+  "lost_units_due_to_stockouts": 10593,
+  "planted_issues": [
+    {
+      "table": "customers",
+      "issue": "inconsistent locality spelling / casing / sub-locality suffix",
+      "rows_affected": 3600,
+      "how_to_detect": "SELECT locality, COUNT(*) ... GROUP BY locality -> more than 12 distinct values"
+    },
+    {
+      "table": "customers",
+      "issue": "missing acquisition_channel",
+      "rows_affected": 720,
+      "how_to_detect": "acquisition_channel IS NULL"
+    },
+    {
+      "table": "customers",
+      "issue": "exact duplicate rows",
+      "rows_affected": 120,
+      "how_to_detect": "GROUP BY customer_id HAVING COUNT(*) > 1"
+    },
+    {
+      "table": "products",
+      "issue": "missing unit_cost",
+      "rows_affected": 3,
+      "how_to_detect": "unit_cost IS NULL"
+    },
+    {
+      "table": "products",
+      "issue": "mrp and selling_price swapped (selling_price > mrp)",
+      "rows_affected": 2,
+      "how_to_detect": "selling_price > mrp"
+    },
+    {
+      "table": "app_sessions",
+      "issue": "inconsistent device_os casing / whitespace",
+      "rows_affected": 18639,
+      "how_to_detect": "SELECT DISTINCT device_os -> more than 2 values"
+    },
+    {
+      "table": "funnel_events",
+      "issue": "exact duplicate rows",
+      "rows_affected": 5586,
+      "how_to_detect": "GROUP BY event_id HAVING COUNT(*) > 1"
+    },
+    {
+      "table": "orders",
+      "issue": "order_ts in DD-MM-YYYY format (legacy POS export)",
+      "rows_affected": 337,
+      "how_to_detect": "order_ts !~ '^\\d{4}-' (does not start with a 4-digit year)"
+    },
+    {
+      "table": "orders",
+      "issue": "order_ts defaulted to Unix epoch (1970-01-01 05:30 IST)",
+      "rows_affected": 25,
+      "how_to_detect": "order_ts < '2025-01-01'; true time recoverable from funnel_events.order_placed"
+    },
+    {
+      "table": "orders",
+      "issue": "inconsistent payment_method casing / whitespace",
+      "rows_affected": 11241,
+      "how_to_detect": "SELECT DISTINCT payment_method -> more than 4 values"
+    },
+    {
+      "table": "orders",
+      "issue": "missing total_amount",
+      "rows_affected": 225,
+      "how_to_detect": "total_amount IS NULL; recompute = items_subtotal + delivery_fee - discount_amount"
+    },
+    {
+      "table": "orders",
+      "issue": "exact duplicate rows",
+      "rows_affected": 450,
+      "how_to_detect": "GROUP BY order_id HAVING COUNT(*) > 1"
+    },
+    {
+      "table": "order_items",
+      "issue": "negative quantity (sign error; line_amount still positive)",
+      "rows_affected": 30,
+      "how_to_detect": "quantity <= 0; line_amount / unit_price gives the true quantity"
+    },
+    {
+      "table": "order_items",
+      "issue": "orphan rows (order_id not in orders)",
+      "rows_affected": 15,
+      "how_to_detect": "LEFT JOIN orders ... WHERE orders.order_id IS NULL"
+    },
+    {
+      "table": "order_items",
+      "issue": "exact duplicate rows",
+      "rows_affected": 866,
+      "how_to_detect": "GROUP BY order_item_id HAVING COUNT(*) > 1"
+    },
+    {
+      "table": "deliveries",
+      "issue": "missing delivered_ts for a delivered order (missed scan)",
+      "rows_affected": 551,
+      "how_to_detect": "orders.order_status = 'delivered' AND delivered_ts IS NULL"
+    },
+    {
+      "table": "deliveries",
+      "issue": "delivered_ts before picked_up_ts (device clock skew)",
+      "rows_affected": 219,
+      "how_to_detect": "delivered_ts < picked_up_ts"
+    },
+    {
+      "table": "deliveries",
+      "issue": "absurd duration (rider marked delivered hours later)",
+      "rows_affected": 40,
+      "how_to_detect": "delivered_ts - order_ts > 3 hours"
+    },
+    {
+      "table": "deliveries",
+      "issue": "unknown rider_id 9999 (not in riders)",
+      "rows_affected": 20,
+      "how_to_detect": "LEFT JOIN riders ... WHERE riders.rider_id IS NULL"
+    },
+    {
+      "table": "inventory_snapshots",
+      "issue": "negative closing_qty (sign error)",
+      "rows_affected": 30,
+      "how_to_detect": "closing_qty < 0; opening + received - sold gives the true value"
+    },
+    {
+      "table": "inventory_snapshots",
+      "issue": "exact duplicate rows",
+      "rows_affected": 453,
+      "how_to_detect": "GROUP BY snapshot_date, store_id, product_id HAVING COUNT(*) > 1"
+    }
+  ]
+}
