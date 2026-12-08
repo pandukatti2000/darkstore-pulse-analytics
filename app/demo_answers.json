@@ -1,0 +1,418 @@
+{
+  "note": "Synthetic data. Pre-computed by scripts/build_demo_answers.py and verified against reference SQL; served by the public app without API calls.",
+  "generated_at": "2026-12-08",
+  "model": "gpt-4o-mini",
+  "answers": [
+    {
+      "question": "Which store has the worst on-time delivery rate?",
+      "answer": "The store with the worst on-time delivery rate is DarkStore Pulse Electronic City, with an on-time delivery percentage of 27.6%.",
+      "sql": "SELECT\n  store_name,\n  on_time_pct,\n  worst_rank\nFROM mart.sla_by_store\nORDER BY\n  on_time_pct ASC\nLIMIT 1",
+      "notes": "This query returns the store with the lowest on-time delivery percentage.",
+      "columns": [
+        "store_name",
+        "on_time_pct",
+        "worst_rank"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "sql/22_delivery_sla.sql:mart.sla_worst_cells",
+        "sql/22_delivery_sla.sql:header",
+        "sql/22_delivery_sla.sql:mart.sla_by_store",
+        "docs/METRICS_GLOSSARY.md#Delivery SLA \u2014 `sql/22_delivery_sla.sql`",
+        "sql/22_delivery_sla.sql:mart.sla_stage_by_store",
+        "sql/22_delivery_sla.sql:mart.sla_deliveries"
+      ],
+      "rows": [
+        [
+          "DarkStore Pulse Electronic City",
+          27.6,
+          1
+        ]
+      ],
+      "latency_s": 10.37,
+      "verified_against": "SELECT store_name FROM mart.sla_by_store WHERE worst_rank = 1"
+    },
+    {
+      "question": "What was GMV in each month of 2025?",
+      "answer": "The GMV for each month of 2025 is as follows: January - Rs 650,777, February - Rs 1,032,768, March - Rs 1,642,334, April - Rs 1,832,179, May - Rs 2,218,925, June - Rs 2,561,904, July - Rs 3,074,216, August - Rs 3,792,043, September - Rs 3,791,756, October - Rs 5,758,459, November - Rs 4,428,946, and December - Rs 5,029,712.",
+      "sql": "SELECT\n  order_month AS month,\n  gmv AS monthly_gmv\nFROM mart.kpi_monthly\nORDER BY\n  order_month ASC\nLIMIT 200",
+      "notes": "",
+      "columns": [
+        "month",
+        "monthly_gmv"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "docs/SCHEMA.md#Money & derived fields",
+        "sql/21_business_kpis.sql:mart.kpi_monthly",
+        "sql/21_business_kpis.sql:header",
+        "sql/21_business_kpis.sql:mart.kpi_overall",
+        "docs/METRICS_GLOSSARY.md#Business KPIs \u2014 `sql/21_business_kpis.sql`",
+        "sql/27_inventory_health.sql:mart.inv_by_month"
+      ],
+      "rows": [
+        [
+          "2025-01-01",
+          650777.0
+        ],
+        [
+          "2025-02-01",
+          1032768.0
+        ],
+        [
+          "2025-03-01",
+          1642334.0
+        ],
+        [
+          "2025-04-01",
+          1832179.0
+        ],
+        [
+          "2025-05-01",
+          2218925.0
+        ],
+        [
+          "2025-06-01",
+          2561904.0
+        ],
+        [
+          "2025-07-01",
+          3074216.0
+        ],
+        [
+          "2025-08-01",
+          3792043.0
+        ],
+        [
+          "2025-09-01",
+          3791756.0
+        ],
+        [
+          "2025-10-01",
+          5758459.0
+        ],
+        [
+          "2025-11-01",
+          4428946.0
+        ],
+        [
+          "2025-12-01",
+          5029712.0
+        ]
+      ],
+      "latency_s": 8.41,
+      "verified_against": "SELECT order_month, gmv FROM mart.kpi_monthly"
+    },
+    {
+      "question": "Which hour of the day has the lowest on-time rate?",
+      "answer": "The hour of the day with the lowest on-time delivery rate is 19:00, with an on-time percentage of 39.8%.",
+      "sql": "SELECT\n  order_hour,\n  on_time_pct\nFROM mart.sla_by_hour\nORDER BY\n  on_time_pct ASC\nLIMIT 1",
+      "notes": "This query retrieves the hour with the lowest on-time delivery percentage.",
+      "columns": [
+        "order_hour",
+        "on_time_pct"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "sql/22_delivery_sla.sql:mart.sla_by_hour",
+        "sql/22_delivery_sla.sql:header",
+        "sql/22_delivery_sla.sql:mart.sla_worst_cells",
+        "docs/METRICS_GLOSSARY.md#Delivery SLA \u2014 `sql/22_delivery_sla.sql`",
+        "sql/22_delivery_sla.sql:mart.sla_deliveries",
+        "sql/22_delivery_sla.sql:mart.sla_stage_by_store"
+      ],
+      "rows": [
+        [
+          19.0,
+          39.8
+        ]
+      ],
+      "latency_s": 9.71,
+      "verified_against": "SELECT order_hour FROM mart.sla_by_hour ORDER BY on_time_pct LIMIT 1"
+    },
+    {
+      "question": "What share of GMV comes from Champions?",
+      "answer": "The share of GMV that comes from Champions is 56.3%.",
+      "sql": "SELECT\n  ROUND(SUM(m.pct_gmv), 1) AS champions_gmv_share_pct\nFROM mart.rfm_segment_summary AS m\nWHERE\n  m.segment = 'Champions'\nLIMIT 200",
+      "notes": "",
+      "columns": [
+        "champions_gmv_share_pct"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "sql/21_business_kpis.sql:mart.kpi_overall",
+        "docs/METRICS_GLOSSARY.md#Customers \u2014 `sql/23_customer_cohorts.sql`, `sql/24_rfm_segmentation.sql`",
+        "docs/SCHEMA.md#Money & derived fields",
+        "docs/METRICS_GLOSSARY.md#Business KPIs \u2014 `sql/21_business_kpis.sql`",
+        "sql/21_business_kpis.sql:mart.kpi_monthly",
+        "sql/21_business_kpis.sql:header"
+      ],
+      "rows": [
+        [
+          56.3
+        ]
+      ],
+      "latency_s": 7.83,
+      "verified_against": "SELECT pct_gmv FROM mart.rfm_segment_summary WHERE segment = 'Champions'"
+    },
+    {
+      "question": "Which funnel step loses the most sessions?",
+      "answer": "The funnel step that loses the most sessions is \"add_to_cart,\" with a drop-off percentage of 46.0%.",
+      "sql": "SELECT\n  stage,\n  step_drop_off_pct AS drop_off_percentage\nFROM mart.funnel_overall\nWHERE\n  step_drop_off_pct IS NOT NULL\nORDER BY\n  step_drop_off_pct DESC NULLS LAST\nLIMIT 1",
+      "notes": "Filtering out NULL values ensures we only consider valid drop-off percentages.",
+      "columns": [
+        "stage",
+        "drop_off_percentage"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute:suspect",
+        "repair",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "docs/METRICS_GLOSSARY.md#Funnel \u2014 `sql/25_conversion_funnel.sql`",
+        "sql/25_conversion_funnel.sql:header",
+        "sql/25_conversion_funnel.sql:mart.funnel_by_segment",
+        "sql/25_conversion_funnel.sql:mart.funnel_overall",
+        "sql/25_conversion_funnel.sql:mart.funnel_sessions",
+        "sql/25_conversion_funnel.sql:mart.funnel_stage_counts"
+      ],
+      "rows": [
+        [
+          "add_to_cart",
+          46.0
+        ]
+      ],
+      "latency_s": 20.15,
+      "verified_against": "SELECT stage FROM mart.funnel_overall ORDER BY step_drop_off_pct DESC NULLS LAST LIMIT 1"
+    },
+    {
+      "question": "Did the free-delivery A/B test improve conversion?",
+      "answer": "The conversion rate for the control group was 72.8%, while the treatment group had a conversion rate of 74.9%. The observed difference is 2.02 percentage points, indicating a relative lift of 2.77%. However, the confidence interval ranges from -0.27% to 4.31%, which includes 0, so the difference is NOT statistically significant.",
+      "sql": "SELECT\n  metric,\n  control_value,\n  treatment_value,\n  diff,\n  rel_lift_pct,\n  ci95_low,\n  ci95_high,\n  z\nFROM mart.ab_results\nWHERE\n  metric = 'conversion_rate'\nLIMIT 200",
+      "notes": "This query retrieves the conversion rate results from the A/B test to determine if the free-delivery threshold change improved conversion.",
+      "columns": [
+        "metric",
+        "control_value",
+        "treatment_value",
+        "diff",
+        "rel_lift_pct",
+        "ci95_low",
+        "ci95_high",
+        "z"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "docs/METRICS_GLOSSARY.md#A/B test \u2014 `sql/26_ab_test_free_delivery.sql`",
+        "sql/26_ab_test_free_delivery.sql:header",
+        "sql/26_ab_test_free_delivery.sql:mart.ab_user_metrics",
+        "sql/26_ab_test_free_delivery.sql:mart.ab_variant_summary",
+        "sql/26_ab_test_free_delivery.sql:mart.ab_results",
+        "docs/METRICS_GLOSSARY.md#Funnel \u2014 `sql/25_conversion_funnel.sql`"
+      ],
+      "rows": [
+        [
+          "conversion_rate",
+          0.7283,
+          0.7485,
+          0.0202,
+          2.77,
+          -0.0027,
+          0.0431,
+          1.726
+        ]
+      ],
+      "latency_s": 9.25,
+      "verified_against": "SELECT ci95_low, ci95_high FROM mart.ab_results WHERE metric = 'conversion_rate'"
+    },
+    {
+      "question": "Which stores have the highest stock-out rate?",
+      "answer": "The store with the highest stock-out rate is DarkStore Pulse Marathahalli at 7.81%. The second highest is DarkStore Pulse Hebbal with a stock-out rate of 5.88%. Other stores have significantly lower rates, with the lowest in the top ten being DarkStore Pulse JP Nagar at 2.11%.",
+      "sql": "SELECT\n  store_name,\n  stockout_rate_pct AS stock_out_rate\nFROM mart.inv_by_store\nORDER BY\n  stockout_rate_pct DESC\nLIMIT 10",
+      "notes": "Returning the top 10 stores by stock-out rate.",
+      "columns": [
+        "store_name",
+        "stock_out_rate"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "sql/27_inventory_health.sql:header",
+        "sql/27_inventory_health.sql:mart.inv_by_store",
+        "docs/METRICS_GLOSSARY.md#Inventory \u2014 `sql/27_inventory_health.sql`",
+        "sql/27_inventory_health.sql:mart.inv_top_lost_skus",
+        "sql/27_inventory_health.sql:mart.inv_dead_stock",
+        "sql/27_inventory_health.sql:mart.inv_daily"
+      ],
+      "rows": [
+        [
+          "DarkStore Pulse Marathahalli",
+          7.81
+        ],
+        [
+          "DarkStore Pulse Hebbal",
+          5.88
+        ],
+        [
+          "DarkStore Pulse Bellandur",
+          2.51
+        ],
+        [
+          "DarkStore Pulse Whitefield",
+          2.41
+        ],
+        [
+          "DarkStore Pulse Koramangala",
+          2.24
+        ],
+        [
+          "DarkStore Pulse Indiranagar",
+          2.2
+        ],
+        [
+          "DarkStore Pulse BTM Layout",
+          2.18
+        ],
+        [
+          "DarkStore Pulse HSR Layout",
+          2.17
+        ],
+        [
+          "DarkStore Pulse Malleshwaram",
+          2.16
+        ],
+        [
+          "DarkStore Pulse JP Nagar",
+          2.11
+        ]
+      ],
+      "latency_s": 8.07,
+      "verified_against": "SELECT store_name FROM mart.inv_by_store ORDER BY stockout_rate_pct DESC LIMIT 2"
+    },
+    {
+      "question": "Show monthly delivered orders for Koramangala",
+      "answer": "The monthly delivered orders for Koramangala are as follows: \n\n- January: 406 orders\n- February: 616 orders\n- March: 749 orders\n- April: 798 orders\n- May: 913 orders\n- June: 1061 orders\n- July: 1238 orders\n- August: 1423 orders\n- September: 1422 orders\n- October: 1869 orders\n- November: 1637 orders\n- December: 1861 orders.",
+      "sql": "SELECT\n  order_month,\n  delivered_orders\nFROM mart.kpi_store_month\nWHERE\n  LOWER(store_name) LIKE '%koramangala%'\nLIMIT 200",
+      "notes": "Filtering by store name includes all stores in Koramangala.",
+      "columns": [
+        "order_month",
+        "delivered_orders"
+      ],
+      "steps": [
+        "understand",
+        "retrieve",
+        "generate_sql",
+        "validate",
+        "execute",
+        "answer"
+      ],
+      "sources": [
+        "sql/21_business_kpis.sql:mart.kpi_monthly",
+        "sql/21_business_kpis.sql:mart.delivered_orders",
+        "sql/22_delivery_sla.sql:mart.sla_deliveries",
+        "sql/21_business_kpis.sql:mart.kpi_store_month",
+        "docs/METRICS_GLOSSARY.md#Business KPIs \u2014 `sql/21_business_kpis.sql`",
+        "docs/SCHEMA.md#How the generator works (and what it plants)"
+      ],
+      "rows": [
+        [
+          "2025-03-01",
+          749
+        ],
+        [
+          "2025-07-01",
+          1238
+        ],
+        [
+          "2025-08-01",
+          1423
+        ],
+        [
+          "2025-04-01",
+          798
+        ],
+        [
+          "2025-01-01",
+          406
+        ],
+        [
+          "2025-12-01",
+          1861
+        ],
+        [
+          "2025-06-01",
+          1061
+        ],
+        [
+          "2025-05-01",
+          913
+        ],
+        [
+          "2025-02-01",
+          616
+        ],
+        [
+          "2025-11-01",
+          1637
+        ],
+        [
+          "2025-09-01",
+          1422
+        ],
+        [
+          "2025-10-01",
+          1869
+        ]
+      ],
+      "latency_s": 8.64,
+      "verified_against": "SELECT order_month, delivered_orders FROM mart.kpi_store_month WHERE store_name ILIKE '%Koramangala%'"
+    }
+  ]
+}
