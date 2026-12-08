@@ -29,6 +29,45 @@ class Chunk:
 
 
 # --------------------------------------------------------------------------- schema context
+# One line per view: grain + what it is for. Mirrors the "Output:" headers of sql/2x_*.sql, so the model
+# picks the view that already answers a question instead of rebuilding the metric (a common error).
+VIEW_NOTES = {
+    "delivered_orders": "one row per delivered order with gmv/net_revenue (building block)",
+    "kpi_overall": "1 row: full-year GMV, orders, AOV, customers, repeat rate",
+    "kpi_monthly": "12 rows, one per month: GMV, orders, AOV, new/active customers, MoM growth",
+    "kpi_store_scorecard": "12 rows, one per store: GMV, GMV per open day + ranks, AOV, repeat/cancel rate",
+    "kpi_store_month": "one row per store x month: delivered orders, GMV, AOV",
+    "sla_deliveries": "one row per valid delivery: stage minutes, total_min, is_on_time (building block)",
+    "sla_overall": "1 row: on-time %, median/p90/avg delivery minutes",
+    "sla_by_store": "12 rows: on-time %, median/p90 minutes, avg distance, worst_rank (1 = worst)",
+    "sla_by_hour": "24 rows: on-time % and median minutes by order hour",
+    "sla_by_month_weather": "month x day type (dry/rain/heavy_rain): on-time %, median minutes",
+    "sla_stage_by_store": "12 rows: avg minutes per stage and late-minus-on-time gaps; main_bottleneck",
+    "sla_worst_cells": "worst store x hour cells by on-time %",
+    "cohort_retention": "cohort_month x month_number: retention_pct (month_number 0 = 100%)",
+    "cohort_order_gaps": "one row per cohort: median days between orders, % within 7/30 days",
+    "rfm_customers": "one row per customer: R/F/M scores and segment",
+    "rfm_segment_summary": "one row per segment: customers, pct_customers, gmv, pct_gmv (shares of the total)",
+    "funnel_sessions": "one row per session with stage flags (building block)",
+    "funnel_stage_counts": "sessions per stage by dimension (building block)",
+    "funnel_overall": "5 rows, one per stage: sessions, pct_of_sessions, step_conversion_pct, step_drop_off_pct. "
+                      "Overall session conversion = pct_of_sessions at stage order_placed; never SUM sessions "
+                      "across stages (every stage row re-counts the same sessions)",
+    "funnel_by_segment": "5 rows per (dimension, dim_value): same columns as funnel_overall",
+    "funnel_by_month": "5 rows per month: sessions, pct_of_sessions, step_conversion_pct",
+    "ab_user_metrics": "one row per assigned customer: variant, converted, revenue",
+    "ab_srm": "1 row: sample-ratio-mismatch chi-square check",
+    "ab_variant_summary": "2 rows (control, treatment): users, conversion_rate, revenue per user, AOV",
+    "ab_results": "1 row per metric: control/treatment values, diff, rel_lift_pct, ci95_low/high, z",
+    "ab_naive_session_level": "deliberately WRONG session-level analysis (teaching example)",
+    "inv_daily": "one row per store x product x day: stock-out flag, lost units/revenue estimates",
+    "inv_by_store": "12 rows: stock-out rate, estimated lost revenue, worst_rank",
+    "inv_by_category": "12 rows: stock-out rate and estimated lost revenue per category",
+    "inv_by_month": "12 rows: stock-out rate and estimated lost revenue per month",
+    "inv_top_lost_skus": "top 15 store x product by estimated lost revenue",
+    "inv_dead_stock": "one row per store x product with no sales in 60 days: units, value at cost",
+}
+
 @lru_cache(maxsize=1)
 def schema_context():
     from assistant.db import connect_readonly
@@ -58,7 +97,8 @@ def schema_context():
         if schema != last_schema:
             lines.append("\nCORE TABLES (cleaned, typed; use for questions the views do not cover):")
             last_schema = schema
-        lines.append(f"- {schema}.{table}({cols})")
+        note = VIEW_NOTES.get(table) if schema == "mart" else None
+        lines.append(f"- {schema}.{table}({cols})" + (f"  -- {note}" if note else ""))
     return "\n".join(lines)
 
 
@@ -85,7 +125,12 @@ def _sql_chunks(path):
     out = [Chunk(f"{rel}:header", header)]
     for m in re.finditer(r"((?:--[^\n]*\n)*)CREATE OR REPLACE VIEW (\S+) AS(.*?);\s*$", text, re.S | re.M):
         comments, view, body = m.groups()
-        out.append(Chunk(f"{rel}:{view}", f"{comments}CREATE OR REPLACE VIEW {view} AS{body};"[:4000]))
+        note = VIEW_NOTES.get(view.split(".")[-1], "")
+        label = (f"-- {view}: {note}\n"   # plain-English summary first, so retrieval can match the question
+                 f"-- How {view} is BUILT (reference only). {view} already exists: to use it, SELECT its\n"
+                 f"-- output columns (listed in the schema) FROM {view}. Columns used inside this definition,\n"
+                 f"-- such as those of its source tables, are NOT columns of {view}.\n")
+        out.append(Chunk(f"{rel}:{view}", f"{label}{comments}CREATE OR REPLACE VIEW {view} AS{body};"[:4000]))
     return out
 
 

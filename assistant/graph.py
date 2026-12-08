@@ -41,6 +41,7 @@ class State(TypedDict, total=False):
     sql: str
     notes: str
     error: Optional[str]
+    error_log: list                            # every validation/DB error this turn (for debugging + eval)
     attempts: int                              # repair attempts used this turn
     columns: list
     rows: list
@@ -77,7 +78,7 @@ def understand(state: State):
     # Reset per-turn fields (the checkpointer keeps the previous turn's values otherwise).
     return {"in_scope": out.in_scope, "standalone_question": out.standalone_question, "reason": out.reason,
             "sql": "", "notes": "", "error": None, "attempts": 0, "columns": [], "rows": [],
-            "context": [], "sources": [], "steps": ["understand"]}
+            "context": [], "sources": [], "error_log": [], "steps": ["understand"]}
 
 
 def retrieve(state: State):
@@ -115,16 +116,52 @@ def validate(state: State):
     result = check_sql(state["sql"])
     if result.ok:
         return {"sql": result.sql, "steps": state["steps"] + ["validate"]}
-    return {"error": f"Rejected by validator: {result.error}", "steps": state["steps"] + ["validate:rejected"]}
+    err = f"Rejected by validator: {result.error}"
+    return {"error": err, "error_log": state.get("error_log", []) + [err],
+            "steps": state["steps"] + ["validate:rejected"]}
+
+
+def result_warning(sql, cols, rows):
+    """Cheap, deterministic checks for results that are valid SQL but almost certainly the wrong
+    answer. A warning sends the query back to the repair step (within MAX_REPAIRS)."""
+    if not rows:
+        return None
+    # Shares/rates only: growth, lift and change percentages can legitimately exceed 100%.
+    share_cols = [i for i, c in enumerate(cols)
+                  if any(k in c.lower() for k in ("pct", "share", "percent"))
+                  and not any(k in c.lower() for k in ("growth", "lift", "change", "diff", "vs"))]
+    if len(rows) == 1 and any(rows[0][i] is not None and abs(float(rows[0][i]) - 100) < 1e-9
+                              for i in share_cols):
+        return ("a share came out as exactly 100%, which usually means the denominator was filtered to the "
+                "same group as the numerator. Compute the share over the WHOLE total (or use a view that "
+                "already holds the share).")
+    for row in rows:
+        for i in share_cols:
+            if row[i] is not None and float(row[i]) > 100.5:
+                return (f"{cols[i]} = {row[i]} is above 100%. Columns ending in _pct are already percentages; "
+                        "do not multiply them by 100.")
+    low = " ".join(sql.lower().split())
+    if "order by" in low and " desc" in low and "nulls last" not in low:
+        if any(v is None for v in rows[0]):
+            return ("the top-ranked row has NULL values. PostgreSQL sorts NULLs first with DESC; use "
+                    "NULLS LAST or exclude rows where the ranking column is NULL.")
+    return None
 
 
 def execute(state: State):
     try:
         cols, rows = run_query(state["sql"])
+        warning = result_warning(state["sql"], cols, rows)
+        if warning:
+            err = f"Result check failed: {warning}"
+            return {"columns": cols, "rows": rows, "error": err,
+                    "error_log": state.get("error_log", []) + [err], "steps": state["steps"] + ["execute:suspect"]}
         return {"columns": cols, "rows": rows, "steps": state["steps"] + ["execute"]}
     except psycopg2.Error as e:
         msg = (e.pgerror or str(e)).strip().splitlines()[0]
-        return {"error": f"Database error: {msg}", "steps": state["steps"] + ["execute:error"]}
+        err = f"Database error: {msg}"
+        return {"error": err, "error_log": state.get("error_log", []) + [err],
+                "steps": state["steps"] + ["execute:error"]}
 
 
 def _as_table(cols, rows):
@@ -137,7 +174,7 @@ def answer(state: State):
     steps = state.get("steps", []) + ["answer"]
     if not state.get("in_scope"):
         text = prompts.REFUSAL.format(reason=state.get("reason", ""))
-    elif state.get("error"):
+    elif state.get("error") and not state.get("rows"):
         text = ("Sorry, I couldn't build a working query for that after "
                 f"{state.get('attempts', 0)} repair attempt(s). Last problem: {state['error']} "
                 "Try rephrasing, or ask about a specific metric, store or month.")
@@ -148,7 +185,9 @@ def answer(state: State):
         msg = _llm("answer").invoke([
             SystemMessage(prompts.ANSWER),
             HumanMessage(prompts.ANSWER_HUMAN.format(
-                question=state["standalone_question"], notes=state.get("notes") or "none",
+                question=state["standalone_question"],
+                notes=(state.get("notes") or "none") + (f" WARNING: {state['error']} Say the result may be "
+                                                         "unreliable." if state.get("error") else ""),
                 n_rows=len(rows), truncated=truncated, table=_as_table(state["columns"], shown))),
         ])
         text = msg.content
@@ -222,6 +261,7 @@ def ask(graph, question, thread_id, metadata=None, run_id=None):
         "rows": state.get("rows", []),
         "error": state.get("error"),
         "attempts": state.get("attempts", 0),
+        "error_log": state.get("error_log", []),
         "sources": state.get("sources", []),
         "steps": state.get("steps", []),
         "latency_s": round(time.perf_counter() - t0, 2),
