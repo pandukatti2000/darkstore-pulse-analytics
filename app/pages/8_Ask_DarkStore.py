@@ -112,11 +112,7 @@ if "thread_id" not in st.session_state:
 
 left, right = st.columns([3, 1])
 with left:
-    if live_enabled:
-        st.caption(f"Suggested questions are instant (cached). Custom questions this session: "
-                   f"{st.session_state.custom_used} of {SESSION_QUESTION_CAP} used.")
-    else:
-        st.caption("Live questions are switched off here; the suggested questions below show cached answers.")
+    usage_line = st.empty()   # filled at the end of the script, after this run's question is counted
 with right:
     if st.button("New conversation", width="stretch"):
         st.session_state.thread_id = str(uuid.uuid4())
@@ -164,3 +160,9 @@ if question:
                                           "Please try again in a minute.")
     st.session_state.turns.append(result)
     render(result)
+
+if live_enabled:
+    usage_line.caption(f"Suggested questions are instant (cached). Custom questions this session: "
+                       f"{st.session_state.custom_used} of {SESSION_QUESTION_CAP} used.")
+else:
+    usage_line.caption("Live questions are switched off here; the suggested questions below show cached answers.")
