@@ -21,7 +21,8 @@ interview. Treat them as a collaborator, not a spectator.
 - **Core logic lives in SQL files**, not hidden in pandas. Python is for data generation,
   loading, and presentation (Streamlit). pandas may reshape query results for charts only.
 - **Clear over clever.** Readable code, small functions, comments that explain *why*.
-- **No unnecessary dependencies.** Current set: pandas, numpy, psycopg2, streamlit, plotly.
+- **No unnecessary dependencies.** Current set: pandas, numpy, psycopg2, streamlit, plotly;
+  Phase 6 assistant adds langgraph, langchain-core, langchain-openai, langsmith, sqlglot, tiktoken.
   (scipy is not needed; use `math.erf` for normal CDFs.)
 - **Reproducible.** The generator is seeded (`SEED` in `data_generation/config.py`);
   re-running it must produce identical CSVs.
@@ -98,6 +99,8 @@ python scripts/run_sql.py --all-analyses     # (re)creates mart views from sql/2
 python scripts/export_results.py             # writes docs/results/* (evidence for README numbers)
 python scripts/check_sql_solutions.py --fill # runs docs/SQL_SOLUTIONS.md blocks, writes Check lines
 python scripts/run_sql.py -q "SELECT ..."    # ad-hoc query
+python tests/test_sql_guard.py               # offline tests for the assistant's SQL validator
+python scripts/eval_assistant.py --dry-run   # golden-set eval: shows planned API calls; drop flag to run
 ```
 
 ## Data rules analysts must follow
