@@ -1,5 +1,6 @@
-import os
+import datetime as dt
 import sys
+import threading
 import uuid
 
 import pandas as pd
@@ -11,6 +12,9 @@ from lib.theme import SERIES
 from lib.ui import chart, page_header
 
 sys.path.insert(0, str(ROOT))            # so "assistant" (repo root package) is importable
+import settings  # noqa: E402  (.env locally, Streamlit secrets when deployed)
+from assistant.config import DAILY_QUESTION_CAP, SESSION_QUESTION_CAP  # noqa: E402
+from assistant.demo import DEMO_QUESTIONS, cached_answer, load_demo_answers  # noqa: E402
 
 page_header("Ask DarkStore", "Ask a question about the 2025 data in plain English.")
 
@@ -18,27 +22,34 @@ st.caption("A LangGraph assistant writes one SQL query, checks it (single SELECT
            "and runs it as a **read-only** database role with a 5-second timeout and a 200-row cap. "
            "The question and up to 30 result rows are sent to OpenAI to write the answer.")
 
-missing = [v for v in ("OPENAI_API_KEY", "READONLY_DATABASE_URL") if not os.environ.get(v)]
-if missing:
-    import assistant.config  # noqa: F401  (loads .env into os.environ)
-    missing = [v for v in missing if not os.environ.get(v)]
-if missing:
-    st.error(f"Set {', '.join(missing)} in .env to use the assistant (see .env.example and "
-             "sql/03_readonly_role.sql).")
-    st.stop()
-
-from assistant.graph import ask, build_graph  # noqa: E402  (after the env check)
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+demo_answers = load_demo_answers()
+live_enabled = bool(settings.get("OPENAI_API_KEY") and settings.get("READONLY_DATABASE_URL"))
 
 
 @st.cache_resource
 def graph():
+    from assistant.graph import build_graph
     return build_graph()                  # one in-memory checkpointer per server process
 
 
-EXAMPLES = ["Which store has the worst on-time delivery rate?",
-            "What was GMV in October 2025?",
-            "Show monthly delivered orders for Koramangala",
-            "What share of GMV comes from Champions?"]
+@st.cache_resource
+def daily_usage():
+    """Custom-question counter shared by every visitor of this app process (resets each IST day
+    and whenever the app restarts). A soft cap; the hard limit is the OpenAI project budget."""
+    return {"day": None, "count": 0, "lock": threading.Lock()}
+
+
+def take_daily_slot():
+    u = daily_usage()
+    with u["lock"]:
+        today = dt.datetime.now(IST).date()
+        if u["day"] != today:
+            u["day"], u["count"] = today, 0
+        if u["count"] >= DAILY_QUESTION_CAP:
+            return False
+        u["count"] += 1
+        return True
 
 
 def auto_chart(df: pd.DataFrame):
@@ -73,15 +84,15 @@ def auto_chart(df: pd.DataFrame):
 def render(result):
     with st.chat_message("assistant"):
         st.markdown(result["answer"])
-        if result["sql"]:
+        if result.get("sql"):
             df = pd.DataFrame(result["rows"], columns=result["columns"])
             with st.expander("SQL"):
                 st.code(result["sql"], language="sql")
-                if result["notes"]:
+                if result.get("notes"):
                     st.caption(f"Assumption: {result['notes']}")
-                st.caption(f"Steps: {' → '.join(result['steps'])} · {result['latency_s']} s · "
-                           f"{result['usage']['llm_calls']} LLM calls · context: "
-                           f"{', '.join(result['sources'][:3])}…")
+                how = ("pre-computed demo answer (no API call)" if result.get("cached")
+                       else f"{result['latency_s']} s · {result['usage']['llm_calls']} LLM calls")
+                st.caption(f"Steps: {' → '.join(result['steps'])} · {how}")
             if not df.empty:
                 fig = auto_chart(df)
                 if fig is not None:
@@ -89,40 +100,67 @@ def render(result):
                 st.dataframe(df, hide_index=True, width="stretch")
 
 
+def notice(question, text):
+    """A non-answer turn (limit reached, live mode off) shown like an assistant message."""
+    return {"question": question, "answer": text, "sql": ""}
+
+
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())
     st.session_state.turns = []
+    st.session_state.custom_used = 0
 
-left, right = st.columns([4, 1])
+left, right = st.columns([3, 1])
+with left:
+    if live_enabled:
+        st.caption(f"Suggested questions are instant (cached). Custom questions this session: "
+                   f"{st.session_state.custom_used} of {SESSION_QUESTION_CAP} used.")
+    else:
+        st.caption("Live questions are switched off here; the suggested questions below show cached answers.")
 with right:
     if st.button("New conversation", width="stretch"):
         st.session_state.thread_id = str(uuid.uuid4())
         st.session_state.turns = []
         st.rerun()
 
+clicked = None
+with st.expander("Suggested questions", expanded=not st.session_state.turns):
+    cols = st.columns(2)
+    for i, q in enumerate(DEMO_QUESTIONS):
+        if cols[i % 2].button(q, key=f"demo-{i}", width="stretch"):
+            clicked = q
+
 for turn in st.session_state.turns:
     with st.chat_message("user"):
         st.markdown(turn["question"])
     render(turn)
 
-clicked = None
-if not st.session_state.turns:
-    st.markdown("**Try:**")
-    cols = st.columns(len(EXAMPLES))
-    for c, q in zip(cols, EXAMPLES):
-        if c.button(q, width="stretch"):
-            clicked = q
-
 question = st.chat_input("Ask about sales, deliveries, customers, the funnel, the A/B test or inventory") or clicked
 if question:
     with st.chat_message("user"):
         st.markdown(question)
-    with st.spinner("Thinking…"):
-        try:
-            result = ask(graph(), question, st.session_state.thread_id,
-                         metadata={"source": "streamlit"})
-        except Exception as e:                       # network/API problems: show, don't crash the page
-            st.error(f"The assistant failed: {type(e).__name__}: {e}")
-            st.stop()
+    cached = cached_answer(question, demo_answers)
+    if cached:
+        result = {**cached, "question": question}
+    elif not live_enabled:
+        result = notice(question, "Custom questions are switched off on this deployment. "
+                                  "Try one of the suggested questions above.")
+    elif st.session_state.custom_used >= SESSION_QUESTION_CAP:
+        result = notice(question, f"You've used all {SESSION_QUESTION_CAP} custom questions for this session "
+                                  "(a limit that keeps this free demo free). The suggested questions above "
+                                  "still work, and you can run the project locally without limits.")
+    elif not take_daily_slot():
+        result = notice(question, "The demo has reached its daily limit for custom questions. Please try again "
+                                  "tomorrow, or use the suggested questions above, which are always available.")
+    else:
+        st.session_state.custom_used += 1
+        with st.spinner("Thinking… (the first question after a quiet spell can take ~30 s while the "
+                        "database wakes up)"):
+            try:
+                from assistant.graph import ask
+                result = ask(graph(), question, st.session_state.thread_id, metadata={"source": "streamlit"})
+            except Exception as e:                   # network/API problems: show, don't crash the page
+                result = notice(question, f"Sorry, the assistant is unavailable right now ({type(e).__name__}). "
+                                          "Please try again in a minute.")
     st.session_state.turns.append(result)
     render(result)
