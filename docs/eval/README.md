@@ -31,18 +31,20 @@ question passes only if the assistant refuses it. The comparison code is `assist
 | golden 6 (locality example in the prompt) | [`runs/golden_run6.json`](runs/golden_run6.json) | 25/27 (92.6%) | 3/3 | 1 / 0 | 7.20 s | 85 | $0.0342 |
 | golden 7 (empty-result check) | file overwritten by run 8; numbers from its console log | 25/27 (92.6%) | 3/3 | 1 / 0 | 7.18 s | 85 | $0.0342 |
 | holdout 4 (empty-result check) | [`runs/holdout_run4.json`](runs/holdout_run4.json) | 8/9 (88.9%) | 1/1 | 1 / 0 | 7.50 s | 29 | $0.0120 |
-| **golden 8 (final)** | [`EVAL_RESULTS.json`](EVAL_RESULTS.json) ([md](EVAL_RESULTS.md)); copy in [`runs/golden_run8.json`](runs/golden_run8.json) | **26/27 (96.3%)** | **3/3** | 1 / 0 | 7.37 s | 85 | $0.0342 |
-| **holdout 5 (final)** | [`HOLDOUT_RESULTS.json`](HOLDOUT_RESULTS.json) ([md](HOLDOUT_RESULTS.md)) | **8/9 (88.9%)** | **1/1** | 1 / 0 | 8.75 s | 29 | $0.0120 |
+| golden 8 (all-NULL row counts as empty) | [`runs/golden_run8.json`](runs/golden_run8.json) | 26/27 (96.3%) | 3/3 | 1 / 0 | 7.37 s | 85 | $0.0342 |
+| holdout 5 (all-NULL row counts as empty) | [`runs/holdout_run5.json`](runs/holdout_run5.json) | 8/9 (88.9%) | 1/1 | 1 / 0 | 8.75 s | 29 | $0.0120 |
+| **golden 9 (final)** | [`EVAL_RESULTS.json`](EVAL_RESULTS.json) ([md](EVAL_RESULTS.md)); copy in [`runs/golden_run9.json`](runs/golden_run9.json) | **26/27 (96.3%)** | **3/3** | 3 / 0 | 7.75 s | 87 | $0.0364 |
+| **holdout 6 (final)** | [`HOLDOUT_RESULTS.json`](HOLDOUT_RESULTS.json) ([md](HOLDOUT_RESULTS.md)); copy in [`runs/holdout_run6.json`](runs/holdout_run6.json) | **8/9 (88.9%)** | **1/1** | 1 / 0 | 7.90 s | 29 | $0.0121 |
 
 No answerable question was ever refused (0 false refusals in every run).
 
 **How to read this honestly.** The golden score went up because I fixed the prompts after seeing which
 golden questions failed, so 96.3% is optimistic. The held-out set is the fairer number: **7–8 of 9**
-across its five runs. The same model gives different SQL on different runs (q17 passed in runs 3 and 4 and
-failed in 5–8 with no change aimed at it), so with 9 questions one question is ±11 points. These sets are too small for precise
+across its six runs. The same model gives different SQL on different runs (q17 passed in runs 3 and 4 and
+failed in 5–9 with no change aimed at it), so with 9 questions one question is ±11 points. These sets are too small for precise
 accuracy; they are good at finding *kinds* of failure.
 
-Final golden run tokens: 214,097 input (182,784 served from OpenAI's prompt cache), 3,515 output. A
+Final golden run tokens: 228,482 input (128,128 served from OpenAI's prompt cache), 3,579 output. A
 typical question costs about $0.001 and takes about 7–9 seconds.
 
 ## What tuning changed (run 1 → run 2)
@@ -60,7 +62,7 @@ model that a view's definition shows how it was *built*, not which columns it ha
 checks on the result (a single-row share of 100%, a `_pct` over 100, a NULL top row) that send the query
 back for repair.
 
-## Changes after the first release (runs 4–8)
+## Changes after the first release (runs 4–9)
 
 | change | why | effect |
 |---|---|---|
@@ -68,6 +70,7 @@ back for repair.
 | City zones: `sql/28_store_zones.sql` + a prompt rule (run 5) | "South Bengaluru" was searched for as text (`ILIKE '%Bangalore%'`), which matches nothing | zone questions work; golden dropped to 24/27 because the new rule sat next to the store-name rule and q27 began matching `store_name = 'whitefield'` |
 | A worked example in the store-name rule (run 6) | fix q27's regression | q27 passed again (25/27) |
 | Empty-result check (runs 7–8) | q26 and h04 kept filtering `store_name ILIKE 'Hebbal'`, which can never match ("DarkStore Pulse Hebbal"). 0 rows (or one all-NULL row from `AVG()`) with such a filter, or with the city name as a filter, now goes back to repair | h04 and q26 fixed by one repair each; 26/27 and 8/9. Tested offline in `tests/test_result_checks.py` |
+| Clearer note for `sla_worst_cells` (run 9) | on the live app, "worst store in south bangalore" quoted Electronic City's worst *hour* (8.6%) as the store's rate; the note now says the view is store × hour and points to `sla_by_store` | the store's real rate (27.6%) in 3 of 3 tries; scores unchanged |
 
 ## Failure cases in the first release (kept for the record)
 

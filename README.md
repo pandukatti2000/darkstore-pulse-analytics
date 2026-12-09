@@ -241,8 +241,8 @@ Full write-up with every run and the failure cases: [`docs/eval/README.md`](docs
 
 | set | execution accuracy | refusals correct | avg latency | est. cost per run |
 |---|---|---|---|---|
-| golden, final run (prompts tuned on this set) | 26/27 (96.3%) | 3/3 | 7.4 s | $0.034 |
-| held-out, final run (never tuned on) | 8/9 (88.9%) | 1/1 | 8.8 s | $0.012 |
+| golden, final run (prompts tuned on this set) | 26/27 (96.3%) | 3/3 | 7.8 s | $0.036 |
+| held-out, final run (never tuned on) | 8/9 (88.9%) | 1/1 | 7.9 s | $0.012 |
 
 The held-out number is the honest one. The remaining failures are *plausible but wrong* answers: an
 average of monthly percentages instead of a pooled rate, `COUNT(*)` on a one-row-per-segment view, and a

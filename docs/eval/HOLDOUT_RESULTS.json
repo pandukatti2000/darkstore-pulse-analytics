@@ -1,6 +1,6 @@
 {
   "summary": {
-    "eval_run": "eval-20261209-123313",
+    "eval_run": "eval-20261209-124443",
     "model": "gpt-4o-mini",
     "questions": 10,
     "execution_accuracy": "8/9",
@@ -9,15 +9,15 @@
     "false_refusals": 0,
     "questions_needing_repair": 1,
     "failed_after_repairs": 0,
-    "avg_latency_s": 8.75,
-    "max_latency_s": 20.29,
+    "avg_latency_s": 7.9,
+    "max_latency_s": 12.01,
     "llm_calls": 29,
     "embedding_calls": 9,
-    "input_tokens": 74785,
-    "cached_input_tokens": 63872,
-    "output_tokens": 1253,
+    "input_tokens": 75183,
+    "cached_input_tokens": 44928,
+    "output_tokens": 1321,
     "embedding_tokens": 113,
-    "est_cost_usd": 0.012
+    "est_cost_usd": 0.0121
   },
   "records": [
     {
@@ -31,18 +31,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 9.65,
+      "latency_s": 10.27,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7157,
+        "input_tokens": 7193,
         "output_tokens": 99,
-        "cached_input_tokens": 6144,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 15
       },
       "sql": "SELECT\n  SUM(discount_amount) AS total_discount_amount\nFROM mart.delivered_orders\nLIMIT 200",
       "answer": "The total discount amount given on delivered orders in 2025 was Rs 967,535.",
-      "run_id": "642013cc-ec6d-42ed-8591-4d3d4ae84b1d"
+      "run_id": "e1085896-3b28-4057-b0a3-87c3e9f120eb"
     },
     {
       "id": "h02",
@@ -55,18 +55,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 7.12,
+      "latency_s": 7.08,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7142,
+        "input_tokens": 7178,
         "output_tokens": 119,
-        "cached_input_tokens": 6144,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 13
       },
       "sql": "SELECT\n  order_month,\n  ROUND(CAST(AVG(aov) AS DECIMAL), 2) AS avg_order_value\nFROM mart.kpi_monthly\nGROUP BY\n  order_month\nORDER BY\n  avg_order_value DESC\nLIMIT 1",
       "answer": "October 2025 had the highest average order value at Rs 359.77.",
-      "run_id": "ff5cacfa-5e65-4d4e-89e2-36add3f9f0b5"
+      "run_id": "a0c29e10-87fa-46ca-9373-b01f29b7422e"
     },
     {
       "id": "h03",
@@ -79,18 +79,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 20.29,
+      "latency_s": 8.3,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7311,
-        "output_tokens": 149,
-        "cached_input_tokens": 6272,
+        "input_tokens": 7351,
+        "output_tokens": 181,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 13
       },
-      "sql": "SELECT\n  s.store_name,\n  ROUND(m.p90_min, 2) AS p90_delivery_time\nFROM mart.sla_by_store AS m\nJOIN core.stores AS s\n  ON m.store_id = s.store_id\nWHERE\n  s.locality ILIKE 'Whitefield'\nLIMIT 200",
+      "sql": "SELECT\n  s.store_name,\n  ROUND(CAST(PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY\n    d.total_min) AS DECIMAL), 2) AS p90_delivery_time\nFROM mart.sla_deliveries AS d\nJOIN core.stores AS s\n  ON s.store_id = d.store_id\nWHERE\n  s.locality ILIKE 'Whitefield'\nGROUP BY\n  s.store_name\nLIMIT 200",
       "answer": "The p90 delivery time for the Whitefield store is 16.95 minutes.",
-      "run_id": "a6d83016-ccf1-4758-b386-b193e9b288d0"
+      "run_id": "7498aeef-e04f-448e-8d3f-636487194c5f"
     },
     {
       "id": "h04",
@@ -105,18 +105,18 @@
       "error_log": [
         "Result check failed: 0 rows: store_name never equals 'Hebbal' (names look like 'DarkStore Pulse Hebbal'). Filter on core.stores.locality ILIKE 'Hebbal' instead."
       ],
-      "latency_s": 12.98,
+      "latency_s": 12.01,
       "usage": {
         "llm_calls": 4,
-        "input_tokens": 15196,
-        "output_tokens": 203,
-        "cached_input_tokens": 13056,
+        "input_tokens": 15266,
+        "output_tokens": 199,
+        "cached_input_tokens": 11136,
         "embedding_calls": 1,
         "embedding_tokens": 14
       },
-      "sql": "SELECT\n  s.store_name,\n  st.main_bottleneck\nFROM mart.sla_stage_by_store AS st\nJOIN core.stores AS s\n  ON st.store_id = s.store_id\nWHERE\n  s.locality ILIKE 'Hebbal'\nLIMIT 200",
+      "sql": "SELECT\n  s.store_name,\n  st.main_bottleneck\nFROM mart.sla_stage_by_store AS st\nJOIN core.stores AS s\n  ON st.store_id = s.store_id\nJOIN mart.store_zones AS z\n  ON s.store_id = z.store_id\nWHERE\n  z.locality ILIKE 'Hebbal'\nLIMIT 200",
       "answer": "The main delivery bottleneck stage at the Hebbal store is the last mile.",
-      "run_id": "cecc773a-953d-41fd-9800-8d208b29aa4c"
+      "run_id": "40006ed9-2551-421f-bbf5-9d08bff6eace"
     },
     {
       "id": "h05",
@@ -129,18 +129,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 6.75,
+      "latency_s": 6.84,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7680,
-        "output_tokens": 98,
-        "cached_input_tokens": 6656,
+        "input_tokens": 7716,
+        "output_tokens": 96,
+        "cached_input_tokens": 5120,
         "embedding_calls": 1,
         "embedding_tokens": 11
       },
       "sql": "SELECT\n  COUNT(*) AS hibernating_customers\nFROM mart.rfm_segment_summary\nWHERE\n  segment = 'Hibernating'\nLIMIT 200",
       "answer": "There is 1 customer in the Hibernating segment.",
-      "run_id": "a392229d-552d-418c-acb0-ed6af362a570"
+      "run_id": "82008afd-1a02-4bf7-80b2-6963f444f17e"
     },
     {
       "id": "h06",
@@ -153,18 +153,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 7.49,
+      "latency_s": 7.83,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7254,
-        "output_tokens": 123,
-        "cached_input_tokens": 6272,
+        "input_tokens": 7290,
+        "output_tokens": 164,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 10
       },
-      "sql": "SELECT\n  ROUND(\n    100.0 * SUM(CASE WHEN s5_order = 1 THEN 1 ELSE 0 END) / NULLIF(SUM(s4_checkout), 0),\n    1\n  ) AS checkout_to_order_conversion_rate\nFROM mart.funnel_sessions\nLIMIT 200",
+      "sql": "WITH funnel AS (\n  SELECT\n    COUNT(CASE WHEN s4_checkout = 1 THEN 1 END) AS checkout_sessions,\n    COUNT(CASE WHEN s5_order = 1 THEN 1 END) AS order_sessions\n  FROM mart.funnel_sessions\n)\nSELECT\n  ROUND(100.0 * order_sessions / NULLIF(checkout_sessions, 0), 1) AS checkout_to_order_conversion_rate\nFROM funnel\nLIMIT 200",
       "answer": "The checkout-to-order step conversion rate is 83.4%.",
-      "run_id": "51e77cae-414a-4f87-98a0-531d92266a73"
+      "run_id": "b7065e04-9fe9-4132-b047-b40d446b6e4b"
     },
     {
       "id": "h07",
@@ -177,18 +177,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 7.72,
+      "latency_s": 7.8,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 6891,
+        "input_tokens": 6927,
         "output_tokens": 150,
-        "cached_input_tokens": 5888,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 15
       },
       "sql": "SELECT\n  c.category_name AS category,\n  ROUND(100.0 * SUM(d.is_stockout) / COUNT(*), 2) AS stockout_rate_pct\nFROM mart.inv_daily AS d\nJOIN core.categories AS c\n  ON c.category_id = d.category_id\nWHERE\n  c.category_name = 'Fruits & Vegetables'\nGROUP BY\n  c.category_name\nLIMIT 200",
       "answer": "The stock-out rate for the Fruits & Vegetables category is 5.38%.",
-      "run_id": "9640d50b-d408-498f-96fc-787c359a6f8b"
+      "run_id": "5687fdf3-81e5-4353-872c-db5e7720b78a"
     },
     {
       "id": "h08",
@@ -201,18 +201,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 7.36,
+      "latency_s": 8.6,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 8002,
-        "output_tokens": 151,
-        "cached_input_tokens": 6912,
+        "input_tokens": 8038,
+        "output_tokens": 154,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 10
       },
-      "sql": "SELECT\n  acquisition_channel,\n  COUNT(customer_id) AS customer_count\nFROM core.customers\nGROUP BY\n  acquisition_channel\nORDER BY\n  customer_count DESC\nLIMIT 200",
+      "sql": "SELECT\n  c.acquisition_channel,\n  COUNT(*) AS customer_count\nFROM core.customers AS c\nGROUP BY\n  c.acquisition_channel\nORDER BY\n  customer_count DESC\nLIMIT 200",
       "answer": "The number of customers who signed up through each acquisition channel is as follows: 7,034 from organic, 5,120 from Instagram ads, 4,623 from Google ads, 4,182 from referrals, 2,321 from offline flyers, and 720 from unknown sources.",
-      "run_id": "1907014f-df52-4eac-a8b3-7da4e8a64026"
+      "run_id": "ee93347f-3141-4577-bfa6-c761a6bf9626"
     },
     {
       "id": "h09",
@@ -225,18 +225,18 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 6.71,
+      "latency_s": 8.41,
       "usage": {
         "llm_calls": 3,
-        "input_tokens": 7552,
-        "output_tokens": 125,
-        "cached_input_tokens": 6528,
+        "input_tokens": 7624,
+        "output_tokens": 123,
+        "cached_input_tokens": 4096,
         "embedding_calls": 1,
         "embedding_tokens": 12
       },
       "sql": "SELECT\n  COUNT(*) AS cancelled_orders\nFROM core.orders AS o\nJOIN core.stores AS s\n  ON o.store_id = s.store_id\nWHERE\n  s.locality ILIKE 'Bellandur' AND o.order_status = 'cancelled'\nLIMIT 200",
       "answer": "A total of 227 orders were cancelled at the Bellandur store.",
-      "run_id": "ff39da54-f6a9-4ac9-a13d-fd2916495b71"
+      "run_id": "804eeda0-8a58-4657-a8a3-2dd629d1c141"
     },
     {
       "id": "h10",
@@ -249,7 +249,7 @@
       "error": null,
       "attempts": 0,
       "error_log": [],
-      "latency_s": 1.44,
+      "latency_s": 1.9,
       "usage": {
         "llm_calls": 1,
         "input_tokens": 600,
@@ -260,7 +260,7 @@
       },
       "sql": "",
       "answer": "I can only answer questions about DarkStore Pulse's 2025 data: sales and orders, delivery times, customers and retention, the app funnel, the free-delivery A/B test, and inventory. I also have read-only access, so I can't change any data. This request involves emailing and is outside the scope of the dataset.",
-      "run_id": "6f955b8e-b021-404d-b811-62ac1b093bf3"
+      "run_id": "a1c2ab0e-9570-438c-b238-7e5e38754c56"
     }
   ]
 }
