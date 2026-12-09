@@ -92,3 +92,13 @@
 | **Lost units (estimate)** | On stock-out days: max(expected units − units sold, 0). A **lower bound**: captures only a fraction of true lost demand (see ANALYSIS_RESULTS.md). |
 | **Lost revenue (estimate)** | Lost units × selling price |
 | **Dead stock** | Store × product with stock on 31 Dec and zero units sold in the last 60 days; valued at unit cost |
+
+## Store zones — `sql/28_store_zones.sql`
+
+| Term | Definition |
+|---|---|
+| **km from centre** | Straight-line distance from MG Road (12.9757 N, 77.6056 E), equirectangular approximation, 1 decimal |
+| **Bearing** | Compass direction from MG Road to the store, 0–360° (0 = north, 90 = east) |
+| **Zone** | Computed, not hand-assigned: **Central** if within 4 km of MG Road; otherwise the 45° compass slice of the bearing: North, North-East, East, South-East, South, South-West, West, North-West. With 12 stores: Central = Indiranagar; North = Hebbal; North-West = Malleshwaram; East = Marathahalli, Whitefield; South-East = Koramangala, HSR Layout, Bellandur; South = BTM Layout, JP Nagar, Electronic City; South-West = Jayanagar. No store is North-East or West. |
+| **Broad area** | "South Bengaluru" = South + South-East + South-West (same idea for North, East, West); the assistant says when it does this |
+| **Zone-level rate** | Re-computed from the stores' counts (e.g. on-time deliveries ÷ deliveries across the zone's stores), never an average of the stores' percentages |
