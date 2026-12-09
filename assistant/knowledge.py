@@ -43,7 +43,9 @@ VIEW_NOTES = {
     "sla_by_hour": "24 rows: on-time % and median minutes by order hour",
     "sla_by_month_weather": "month x day type (dry/rain/heavy_rain): on-time %, median minutes",
     "sla_stage_by_store": "12 rows: avg minutes per stage and late-minus-on-time gaps; main_bottleneck",
-    "sla_worst_cells": "worst store x hour cells by on-time %",
+    "sla_worst_cells": "one row per store x order_hour (one hour at one store), worst first; ONLY for "
+                       "\"worst hours/time slots\". It is NOT a store's overall rate: for best/worst "
+                       "store use sla_by_store",
     "cohort_retention": "cohort_month x month_number: retention_pct (month_number 0 = 100%)",
     "cohort_order_gaps": "one row per cohort: median days between orders, % within 7/30 days",
     "rfm_customers": "one row per customer: R/F/M scores and segment",
