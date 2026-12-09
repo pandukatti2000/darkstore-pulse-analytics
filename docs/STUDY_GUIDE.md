@@ -49,7 +49,7 @@ Time needed: about 2 hours per phase on a first pass.
 
 **Read, in order**
 1. [`docs/METRICS_GLOSSARY.md`](METRICS_GLOSSARY.md): every metric's definition and its source file.
-2. `sql/21` → `27`, one business question each. For every file: read the header, predict the output shape,
+2. `sql/21` → `27`, one business question each (`28` is a helper: store zones from coordinates). For every file: read the header, predict the output shape,
    then read the query.
 3. [`docs/results/`](results/): the saved outputs that the README quotes.
 

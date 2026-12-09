@@ -29,6 +29,7 @@ After its first year (calendar 2025) leadership wants answers to six questions:
 | 5 | Where do app sessions leak before becoming orders? | `sql/25_conversion_funnel.sql` |
 | 6 | Should we lower the free-delivery threshold from ₹199 to ₹149? | `sql/26_ab_test_free_delivery.sql` |
 | 7 | How often do we run out of stock, and how much cash sits in dead stock? | `sql/27_inventory_health.sql` |
+| – | *Helper:* which part of the city is each store in (Central + 8 compass zones), so results can be compared by area | `sql/28_store_zones.sql` |
 
 ## 2. Dataset
 
@@ -83,7 +84,7 @@ flowchart LR
     G["Python generator<br/>(seeded, plants patterns<br/>+ 21 data-quality issues)"] --> CSV["data/raw/*.csv"]
     CSV -->|COPY, all TEXT| RAW["Postgres schema raw"]
     RAW -->|"sql/11–15 cleaning<br/>sql/19 validation"| CORE["schema core<br/>typed, PK/FK/CHECK"]
-    CORE -->|"sql/21–27 analyses"| MART["schema mart<br/>one view per question"]
+    CORE -->|"sql/21–28 analyses"| MART["schema mart<br/>one view per question"]
     MART --> DASH["Streamlit dashboard<br/>(read-only)"]
     MART --> RES["docs/results/<br/>evidence for this README"]
 ```
