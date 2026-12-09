@@ -23,19 +23,27 @@ question passes only if the assistant refuses it. The comparison code is `assist
 | golden 1 (baseline) | [`runs/golden_run1.json`](runs/golden_run1.json) | 22/27 (81.5%) | 3/3 | 2 / 0 | 7.81 s | 86 | $0.0312 |
 | golden 2 (after tuning on run 1) | [`runs/golden_run2.json`](runs/golden_run2.json) | 25/27 (92.6%) | 3/3 | 4 / 0 | 7.87 s | 88 | $0.0334 |
 | holdout 1 | [`runs/holdout_run1.json`](runs/holdout_run1.json) | 8/9 | 1/1 | 0 / 0 | 7.42 s | 28 | $0.0100 |
-| **golden 3 (final)** | [`EVAL_RESULTS.json`](EVAL_RESULTS.json) ([md](EVAL_RESULTS.md)) | **25/27 (92.6%)** | **3/3** | 3 / 1 | 8.00 s | 87 | $0.0332 |
-| **holdout 2 (final)** | [`HOLDOUT_RESULTS.json`](HOLDOUT_RESULTS.json) ([md](HOLDOUT_RESULTS.md)) | **7/9 (77.8%)** | **1/1** | 0 / 0 | 7.43 s | 28 | $0.0096 |
+| golden 3 (first release) | [`runs/golden_run3.json`](runs/golden_run3.json) | 25/27 (92.6%) | 3/3 | 3 / 1 | 8.00 s | 87 | $0.0332 |
+| holdout 2 (first release) | [`runs/holdout_run2.json`](runs/holdout_run2.json) | 7/9 (77.8%) | 1/1 | 0 / 0 | 7.43 s | 28 | $0.0096 |
+| golden 4 (after adding charts) | [`runs/golden_run4.json`](runs/golden_run4.json) | 26/27 (96.3%) | 3/3 | 3 / 0 | 8.67 s | 88 | $0.0348 |
+| golden 5 (after adding city zones) | [`runs/golden_run5.json`](runs/golden_run5.json) | 24/27 (88.9%) | 3/3 | 3 / 0 | 7.44 s | 87 | $0.0361 |
+| holdout 3 (after adding city zones) | [`runs/holdout_run3.json`](runs/holdout_run3.json) | 7/9 (77.8%) | 1/1 | 0 / 0 | 7.16 s | 28 | $0.0108 |
+| golden 6 (locality example in the prompt) | [`runs/golden_run6.json`](runs/golden_run6.json) | 25/27 (92.6%) | 3/3 | 1 / 0 | 7.20 s | 85 | $0.0342 |
+| golden 7 (empty-result check) | file overwritten by run 8; numbers from its console log | 25/27 (92.6%) | 3/3 | 1 / 0 | 7.18 s | 85 | $0.0342 |
+| holdout 4 (empty-result check) | [`runs/holdout_run4.json`](runs/holdout_run4.json) | 8/9 (88.9%) | 1/1 | 1 / 0 | 7.50 s | 29 | $0.0120 |
+| **golden 8 (final)** | [`EVAL_RESULTS.json`](EVAL_RESULTS.json) ([md](EVAL_RESULTS.md)); copy in [`runs/golden_run8.json`](runs/golden_run8.json) | **26/27 (96.3%)** | **3/3** | 1 / 0 | 7.37 s | 85 | $0.0342 |
+| **holdout 5 (final)** | [`HOLDOUT_RESULTS.json`](HOLDOUT_RESULTS.json) ([md](HOLDOUT_RESULTS.md)) | **8/9 (88.9%)** | **1/1** | 1 / 0 | 8.75 s | 29 | $0.0120 |
 
 No answerable question was ever refused (0 false refusals in every run).
 
 **How to read this honestly.** The golden score went up because I fixed the prompts after seeing which
-golden questions failed, so 92.6% is optimistic. The held-out set is the fairer number: **7–8 of 9**.
-The holdout result dropped from 8/9 to 7/9 between its two runs; the same model gives different SQL on
-different runs, so with 9 questions one question is ±11 points. These sets are too small for precise
+golden questions failed, so 96.3% is optimistic. The held-out set is the fairer number: **7–8 of 9**
+across its five runs. The same model gives different SQL on different runs (q17 passed in runs 3 and 4 and
+failed in 5–8 with no change aimed at it), so with 9 questions one question is ±11 points. These sets are too small for precise
 accuracy; they are good at finding *kinds* of failure.
 
-Final golden run tokens: 208,142 input (115,840 served from OpenAI's prompt cache), 3,241 output. A
-typical question costs about $0.001 and takes about 8 seconds.
+Final golden run tokens: 214,097 input (182,784 served from OpenAI's prompt cache), 3,515 output. A
+typical question costs about $0.001 and takes about 7–9 seconds.
 
 ## What tuning changed (run 1 → run 2)
 
@@ -52,7 +60,16 @@ model that a view's definition shows how it was *built*, not which columns it ha
 checks on the result (a single-row share of 100%, a `_pct` over 100, a NULL top row) that send the query
 back for repair.
 
-## Failure cases in the final runs (not fixed, on purpose)
+## Changes after the first release (runs 4–8)
+
+| change | why | effect |
+|---|---|---|
+| Charts on request (run 4) | new feature: the SQL step also picks a chart type and axes | no accuracy change (26/27) |
+| City zones: `sql/28_store_zones.sql` + a prompt rule (run 5) | "South Bengaluru" was searched for as text (`ILIKE '%Bangalore%'`), which matches nothing | zone questions work; golden dropped to 24/27 because the new rule sat next to the store-name rule and q27 began matching `store_name = 'whitefield'` |
+| A worked example in the store-name rule (run 6) | fix q27's regression | q27 passed again (25/27) |
+| Empty-result check (runs 7–8) | q26 and h04 kept filtering `store_name ILIKE 'Hebbal'`, which can never match ("DarkStore Pulse Hebbal"). 0 rows (or one all-NULL row from `AVG()`) with such a filter, or with the city name as a filter, now goes back to repair | h04 and q26 fixed by one repair each; 26/27 and 8/9. Tested offline in `tests/test_result_checks.py` |
+
+## Failure cases in the first release (kept for the record)
 
 I stopped tuning here: fixing these one by one would make the golden score even less meaningful.
 
@@ -69,8 +86,16 @@ What they teach:
   errors and the few result patterns I check for.
 - **Repair needs better feedback.** In q26 the database error named the bad column but not the right
   one. Adding the view's real columns to the repair prompt would probably fix it.
-- **Empty results should be suspicious** when the question names a store that exists (h04). A cheap check:
-  0 rows → repair with "check your filters".
+- **Empty results should be suspicious** when the question names a store that exists (h04). *Done in run
+  7:* the check fires only for filters that can never match, because 0 rows is sometimes the right answer
+  ("no store is in the North-East zone").
+
+## Failure cases in the final runs
+
+| id | question | what went wrong | gold | assistant |
+|---|---|---|---|---|
+| q17 | share of GMV from Champions | computed the share itself as a fraction (0.5631) instead of reading `pct_gmv` (56.3). The written answer says 56.3%, but the result check compares values, so it fails | 56.3 | 0.5631 |
+| h05 | customers in the Hibernating segment | `COUNT(*)` on the one-row-per-segment summary view instead of its `customers` column (unchanged since the first release) | 5,247 | 1 |
 
 ## Logging
 

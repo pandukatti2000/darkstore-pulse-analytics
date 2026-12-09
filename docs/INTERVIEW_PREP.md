@@ -241,17 +241,17 @@ this), which is a good reminder that a prompt rule reduces a failure but doesn't
 
 **30 seconds:** 30 golden questions with hand-written gold SQL (3 should be refused) and a separate set of
 10 held-out questions. I compare *results*, not SQL text, because there are many correct queries.
-Final run: golden 25/27, held-out 7/9, all refusals correct, about 8 seconds and $0.001 per question.
+Final run: golden 26/27, held-out 8/9, all refusals correct, about 7–9 seconds and $0.001 per question.
 
 **More:** The match is relaxed: same row count, every gold column's values appear somewhere in the
 assistant's result, numbers within 0.05. Extra columns are fine. I also report false refusals (0), how many
 questions needed a repair, latency, tokens and cost. Every question is a LangSmith trace with a 0/1 `correct`
 score, so I can open the failures.
 
-### 21. Your golden accuracy went from 81.5% to 92.6%. Is the assistant that good?
+### 21. Your golden accuracy went from 81.5% to 96.3%. Is the assistant that good?
 
 No, and I say so in the docs. I tuned the prompts on the golden failures, so that set is no longer a fair
-test. That's why I wrote the held-out set and didn't tune on it; it scores 7–8 of 9, roughly 80–90%. With
+test. That's why I wrote the held-out set and didn't tune on it; across five runs it scored 7 or 8 of 9, roughly 80–90%. With
 only 9 questions, one question moves the score by 11 points, so the honest summary is "it gets most
 straightforward questions right and makes plausible-looking mistakes on some".
 
@@ -290,3 +290,18 @@ checkpointer.
 - **A bigger eval set** built from real user questions, run in CI on every prompt change.
 - **Row-level security** if different users may see different stores.
 - **Monitoring:** LangSmith dashboards on latency, cost and user thumbs-down feedback.
+
+### 26. A user asked about "South Bengaluru" and got "no data". How did you fix it?
+
+**30 seconds:** The data has no zone, so the model searched for the text "Bangalore" in store names. I
+didn't just add a prompt line: I made the zone a **SQL view** (`sql/28_store_zones.sql`) that computes it
+from each store's coordinates (Central within 4 km of MG Road, otherwise a 45° compass slice), with
+`is_north/is_south/...` flags for the broad sides. The prompt tells the model to join that view, and a
+result check sends "0 rows with a filter that can never match" back for repair.
+
+**More:** Putting the definition in SQL means the dashboard and the assistant share one definition, and I
+can defend each store's placement with a number (bearing and distance), not a judgement per store. Area
+rates are re-computed from counts (on-time deliveries ÷ deliveries), never an average of store percentages.
+The change briefly *lowered* the golden score (26 → 24) because a new rule crowded an old one; the eval
+caught it, which is exactly what the eval is for. On the live app I also learned that a push doesn't reload
+the cached assistant, so the app needs a reboot after prompt changes.
