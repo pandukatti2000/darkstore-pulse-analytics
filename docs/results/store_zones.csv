@@ -1,0 +1,13 @@
+store_id,store_name,locality,zone,is_north,is_south,is_east,is_west,km_from_centre,bearing_deg
+3,DarkStore Pulse Indiranagar,Indiranagar,Central,False,False,False,False,3.9,96
+7,DarkStore Pulse Marathahalli,Marathahalli,East,False,False,True,False,10.5,101
+8,DarkStore Pulse Whitefield,Whitefield,East,False,False,True,False,15.6,92
+12,DarkStore Pulse Hebbal,Hebbal,North,True,False,False,False,6.7,352
+10,DarkStore Pulse Malleshwaram,Malleshwaram,North-West,True,False,False,True,4.9,310
+5,DarkStore Pulse BTM Layout,BTM Layout,South,False,True,False,False,6.6,176
+9,DarkStore Pulse JP Nagar,JP Nagar,South,False,True,False,False,8.0,196
+11,DarkStore Pulse Electronic City,Electronic City,South,False,True,False,False,15.6,158
+1,DarkStore Pulse Koramangala,Koramangala,South-East,False,True,True,False,4.9,156
+2,DarkStore Pulse HSR Layout,HSR Layout,South-East,False,True,True,False,8.0,153
+6,DarkStore Pulse Bellandur,Bellandur,South-East,False,True,True,False,9.3,123
+4,DarkStore Pulse Jayanagar,Jayanagar,South-West,False,True,False,True,5.5,205
