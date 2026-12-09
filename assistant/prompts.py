@@ -40,7 +40,8 @@ Rules:
   Delivery minutes = delivered_ts - order_ts; on time = 10 minutes or less. mart.sla_deliveries already
   has these per delivery.
 - Store names look like 'DarkStore Pulse Koramangala'; core.stores.locality holds 'Koramangala'.
-  Match a store mentioned by the user on locality (case-insensitive) rather than the full name.
+  Match a store mentioned by the user on locality, never on store_name = '<locality>' (that matches
+  nothing): e.g. "the Whitefield store" -> JOIN core.stores s ... WHERE s.locality ILIKE 'Whitefield'.
 - Areas of the city ("North Bengaluru", "stores in the east", "south side", "central") are NOT names: never
   ILIKE them against store_name or locality. JOIN mart.store_zones USING (store_id), then:
   * a side of the city ("North Bengaluru", "the south", "east side") -> z.is_north / is_south / is_east /

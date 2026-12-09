@@ -9,6 +9,7 @@
 Conversation memory: a checkpointer stores the state per thread_id, so follow-ups like
 "and for Whitefield?" are rewritten into standalone questions by the understand step.
 """
+import re
 import time
 import uuid
 from typing import Annotated, Literal, Optional
@@ -136,8 +137,9 @@ def validate(state: State):
 def result_warning(sql, cols, rows):
     """Cheap, deterministic checks for results that are valid SQL but almost certainly the wrong
     answer. A warning sends the query back to the repair step (within MAX_REPAIRS)."""
-    if not rows:
-        return None
+    # AVG()/SUM() over zero matching rows returns one row of NULLs, which is the same "nothing matched"
+    if not rows or (len(rows) == 1 and all(v is None for v in rows[0])):
+        return empty_result_warning(sql)
     # Shares/rates only: growth, lift and change percentages can legitimately exceed 100%.
     share_cols = [i for i, c in enumerate(cols)
                   if any(k in c.lower() for k in ("pct", "share", "percent"))
@@ -157,6 +159,26 @@ def result_warning(sql, cols, rows):
         if any(v is None for v in rows[0]):
             return ("the top-ranked row has NULL values. PostgreSQL sorts NULLs first with DESC; use "
                     "NULLS LAST or exclude rows where the ranking column is NULL.")
+    return None
+
+
+# store_name = 'Hebbal' / ILIKE 'Hebbal' (no wildcard): store names are 'DarkStore Pulse Hebbal', so these
+# filters can never match. Names of the city itself are not in any store name or locality.
+_EXACT_STORE_NAME = re.compile(r"store_name\s*(?:=|i?like)\s*'([^'%]*)'", re.IGNORECASE)
+_CITY_FILTER = re.compile(r"(?:store_name|locality)\s*i?like\s*'[^']*(?:bengaluru|bangalore)[^']*'", re.IGNORECASE)
+
+
+def empty_result_warning(sql):
+    """0 rows is a legitimate answer ("no stores in the North-East zone"), so only flag the two
+    filters that can never match the data."""
+    m = _EXACT_STORE_NAME.search(sql)
+    if m and not m.group(1).lower().startswith("darkstore pulse"):
+        return (f"0 rows: store_name never equals '{m.group(1)}' (names look like 'DarkStore Pulse "
+                f"{m.group(1)}'). Filter on core.stores.locality ILIKE '{m.group(1)}' instead.")
+    if _CITY_FILTER.search(sql):
+        return ("0 rows: every store is in Bengaluru, so the city name is not in store names or localities. "
+                "For an area of the city JOIN mart.store_zones (is_north / is_south / is_east / is_west or "
+                "zone); otherwise drop the city filter.")
     return None
 
 
