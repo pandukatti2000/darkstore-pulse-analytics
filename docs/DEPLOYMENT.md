@@ -103,6 +103,7 @@ git ls-files | Select-String -Pattern "\.env$|secrets\.toml$"
 | Change | What to do |
 |---|---|
 | Code / docs | `git push` to `main`; Streamlit Cloud redeploys automatically. |
+| Assistant code (`assistant/`), prompts or new mart views | Push, then **reboot the app** (Manage app → ⋮ → Reboot app). A push only re-runs the page scripts: the running process keeps the `assistant` package, the cached graph (`st.cache_resource`) and the cached schema/RAG text (`lru_cache`) from before. |
 | SQL views or cleaned data | Rebuild locally (`run_sql.py --all-cleaning` / `--all-analyses`), then `python scripts/deploy_to_neon.py`. The read-only password is kept. |
 | Demo questions | Edit `assistant/demo.py`, run `scripts/build_demo_answers.py`, commit the JSON. |
 | A secret leaked | Rotate it at the source (OpenAI / LangSmith / `deploy_to_neon.py --rotate-readonly-password`), then update the Secrets box (App settings → Secrets) and reboot the app. |
