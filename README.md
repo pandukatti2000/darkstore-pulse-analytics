@@ -218,6 +218,10 @@ flowchart LR
   serves it (about half of all input tokens in the eval). Retrieval adds the 6 most similar chunks from
   the metrics glossary, `SCHEMA.md` and the analysis SQL (embeddings cached on disk).
 - **Memory:** a LangGraph checkpointer keyed by `thread_id`, so "and what about Hebbal?" works.
+- **City zones:** "North Bengaluru", "the east side" or "central" are not names in the data, so
+  `sql/28_store_zones.sql` computes each store's zone from its coordinates (Central = within 4 km of MG Road,
+  otherwise one of eight compass directions), with `is_north/is_south/is_east/is_west` flags for the broad
+  sides. The assistant joins that view instead of searching for the phrase.
 
 ### Safety design
 
@@ -261,7 +265,7 @@ python data_generation/generate_data.py      # writes data/raw/*.csv (seeded, re
 python data_generation/load_raw.py           # creates the DB + schemas, loads raw.*
 python scripts/run_sql.py --all-cleaning     # builds core (sql/02, 11–19), ~3 min
 python scripts/build_cleaning_report.py      # writes docs/CLEANING_REPORT.md
-python scripts/run_sql.py --all-analyses     # creates the mart views (sql/21–27)
+python scripts/run_sql.py --all-analyses     # creates the mart views (sql/21–28)
 python scripts/export_results.py             # writes docs/results/* (evidence for this README)
 python scripts/check_sql_solutions.py        # runs all 25 practice-set solutions (read-only)
 python -m streamlit run app/Home.py          # dashboard on http://localhost:8501
@@ -279,7 +283,7 @@ python scripts/build_demo_answers.py         # regenerates the cached demo answe
 
 ```
 data_generation/   seeded synthetic data generator, data-quality "dirtier", raw loader
-sql/               00–02 setup · 11–15 cleaning · 19 validation · 21–27 analyses (mart views)
+sql/               00–04 setup · 11–15 cleaning · 19 validation · 21–28 analyses (mart views)
 scripts/           SQL runner, cleaning report, results export, A/B statistics
 assistant/         LangGraph SQL assistant: graph, prompts, retrieval, SQL guard
 app/               Streamlit dashboard (Home + 8 pages)

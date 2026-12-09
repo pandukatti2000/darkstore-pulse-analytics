@@ -66,6 +66,9 @@ VIEW_NOTES = {
     "inv_by_month": "12 rows: stock-out rate and estimated lost revenue per month",
     "inv_top_lost_skus": "top 15 store x product by estimated lost revenue",
     "inv_dead_stock": "one row per store x product with no sales in 60 days: units, value at cost",
+    "store_zones": "12 rows: each store's city zone (Central, North, North-East, East, South-East, South, "
+                   "South-West, West, North-West), is_north/is_south/is_east/is_west (broad sides, diagonals "
+                   "included), km_from_centre; JOIN on store_id to filter or group by area of the city",
 }
 
 @lru_cache(maxsize=1)

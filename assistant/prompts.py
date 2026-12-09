@@ -41,6 +41,24 @@ Rules:
   has these per delivery.
 - Store names look like 'DarkStore Pulse Koramangala'; core.stores.locality holds 'Koramangala'.
   Match a store mentioned by the user on locality (case-insensitive) rather than the full name.
+- Areas of the city ("North Bengaluru", "stores in the east", "south side", "central") are NOT names: never
+  ILIKE them against store_name or locality. JOIN mart.store_zones USING (store_id), then:
+  * a side of the city ("North Bengaluru", "the south", "east side") -> z.is_north / is_south / is_east /
+    is_west (these include the diagonal zones); a specific zone ("north-west", "central") -> z.zone =
+    'North-West' / 'Central'. Zone values: 'Central', 'North', 'North-East', 'East', 'South-East',
+    'South', 'South-West', 'West', 'North-West'; "by zone" -> GROUP BY z.zone.
+  * A rate for a group of stores is ONE number re-computed from counts, NEVER AVG() of the stores' rates
+    and never one store's row. Examples:
+      -- on-time % for East Bengaluru
+      SELECT ROUND(SUM(s.on_time_pct * s.deliveries) / SUM(s.deliveries), 1) AS on_time_pct
+      FROM mart.sla_by_store s JOIN mart.store_zones z USING (store_id) WHERE z.is_east;
+      -- GMV, North vs South Bengaluru (filter to the two sides, so no NULL row)
+      SELECT CASE WHEN z.is_north THEN 'North' ELSE 'South' END AS side, SUM(k.gmv) AS gmv
+      FROM mart.kpi_store_scorecard k JOIN mart.store_zones z USING (store_id)
+      WHERE z.is_north OR z.is_south GROUP BY 1 ORDER BY 1;
+    Same for other rates: AOV = SUM(gmv) / SUM(delivered_orders); stock-out % = 100.0 * SUM(stockout_days) /
+    SUM(store_product_days).
+  * Some zones have no stores: still run the query so the empty result is reported.
 - Data covers 2025 only. Months are stored as the first day of the month (e.g. DATE '2025-10-01').
 - A question that asks for a metric without a breakdown ("What is the AOV?", "What is the repeat rate?")
   wants ONE company-wide, full-year number (e.g. from mart.kpi_overall), not a list per month or store.
